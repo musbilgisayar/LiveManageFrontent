@@ -59,6 +59,8 @@ export default function AdminDecisionPanel({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resultMessageKey, setResultMessageKey] = useState<string | null>(null);
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null);
+  // Backend'in zaten çevirdiği mesaj (userMessage); t() ile tekrar çevrilmez.
+  const [errorText, setErrorText] = useState<string | null>(null);
 
   // Başvurana açık bir belge/düzeltme talebi varken yenisi açılamaz (backend 409 döner).
   const isWaitingForApplicant = statusCode === "WaitingForApplicant";
@@ -99,6 +101,7 @@ const handleSubmit = async () => {
     (decision === "revision" || decision === "reject") &&
     !adminNote.trim()
   ) {
+    setErrorText(null);
     setErrorMessageKey(
       decision === "revision"
         ? k("admin.detail.decision.validation.revisionNoteRequired")
@@ -111,6 +114,7 @@ const handleSubmit = async () => {
   setIsSubmitting(true);
   setResultMessageKey(null);
   setErrorMessageKey(null);
+  setErrorText(null);
 
   const note = adminNote.trim() || null;
 
@@ -153,11 +157,13 @@ const handleSubmit = async () => {
           );
 
   if (!response?.ok) {
-    setErrorMessageKey(
-      response?.userMessage ||
-        response?.message ||
-        k("admin.detail.decision.result.failed"),
-    );
+    if (response?.userMessage) {
+      setErrorText(response.userMessage);
+    } else {
+      setErrorMessageKey(
+        response?.message || k("admin.detail.decision.result.failed"),
+      );
+    }
 
     return;
   }
@@ -171,6 +177,18 @@ const handleSubmit = async () => {
   );
 
   onCompleted?.();
+} catch (error) {
+  // fetcher HTTP hatalarında (400/409/500) fırlatır: error.message backend'in
+  // çevrilmiş userMessage'ıdır, error.payload.message ise çeviri anahtarıdır.
+  const err = error as Error & { payload?: { message?: string } };
+
+  if (err.message) {
+    setErrorText(err.message);
+  } else {
+    setErrorMessageKey(
+      err.payload?.message || k("admin.detail.decision.result.failed"),
+    );
+  }
 } finally {
   setIsSubmitting(false);
 }
@@ -184,9 +202,9 @@ const handleSubmit = async () => {
         </Alert>
       )}
 
-      {errorMessageKey && (
+      {(errorText || errorMessageKey) && (
         <Alert severity="error" sx={{ borderRadius: 3 }}>
-          {t(errorMessageKey)}
+          {errorText ?? t(errorMessageKey as string)}
         </Alert>
       )}
 

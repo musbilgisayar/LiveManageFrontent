@@ -10,6 +10,8 @@ type TranslateFn = (key: string) => string;
 const KEYS = {
   propertyNameRequired:
     "management-applications:create.validation.propertyNameRequired",
+  propertyTypeRequired:
+    "management-applications:create.validation.propertyTypeRequired",
   contactFullNameRequired:
     "management-applications:create.validation.contactFullNameRequired",
   identityNumberRequired:
@@ -70,6 +72,15 @@ export function validateManagementApplicationForm(
       t,
       KEYS.propertyNameRequired,
       "Lütfen yapı adını girin.",
+    );
+  }
+
+  // Backend PropertyType enum'u (1..5); boş seçim backend'de reddedilir.
+  if (!(Number(form.propertyType) > 0)) {
+    next.propertyType = tr(
+      t,
+      KEYS.propertyTypeRequired,
+      "Lütfen yapı türünü seçin.",
     );
   }
 
@@ -218,6 +229,7 @@ export function getStepFields(stepId: WizardStepId): string[] {
   if (stepId === "basic") {
     return [
       "propertyName",
+      "propertyType",
       "contactFullName",
       "applicantType",
       "taxOrIdentityNumber",

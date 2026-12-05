@@ -79,7 +79,9 @@ export default function ManagementApplicationDetailView({
     );
   }
 
-  if (error || !application) {
+  // Arka plan yenilemesi (odak/yeniden bağlanma) başarısız olursa eldeki veriyle devam edilir;
+  // aksi halde sayfa ve paneldeki işlem sonucu (ör. onay hatası) kaybolur.
+  if (!application) {
     return (
       <Alert severity="error">
         {t("admin.detail.load.error")}
@@ -108,6 +110,13 @@ export default function ManagementApplicationDetailView({
 
   return (
     <Stack spacing={2.5}>
+      {/* Yenileme hatası: veri eski olabilir, sayfa korunur */}
+      {error && (
+        <Alert severity="warning">
+          {t("admin.detail.load.error")}
+        </Alert>
+      )}
+
       {/* HEADER */}
 
       <Stack spacing={1}>

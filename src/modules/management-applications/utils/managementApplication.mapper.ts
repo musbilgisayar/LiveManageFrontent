@@ -66,6 +66,9 @@ function mapApplicantTypeToBackend(
   }
 }
 
+// Backend CreateManagedPropertyApplicationRequestDtoValidator ile aynı sınır.
+const DESCRIPTION_MAX_LENGTH = 200;
+
 export function mapManagementApplicationFormToCreateDto(
   form: ManagementApplicationFormState,
 ): CreateManagedPropertyApplicationRequestDto {
@@ -76,7 +79,8 @@ export function mapManagementApplicationFormToCreateDto(
   return {
     propertyName: form.propertyName.trim(),
 
-    description: note,
+    // Backend: Description en fazla 200 karakter. Notun tamamı applicantNote'ta gider.
+    description: note ? note.slice(0, DESCRIPTION_MAX_LENGTH).trim() : null,
 
     addressId: form.address.addressId ?? null,
 
@@ -88,7 +92,9 @@ export function mapManagementApplicationFormToCreateDto(
 
     // YENİ
 
-    propertyType: form.propertyType,
+    // Boş seçim "" yerine null gitsin (backend enum'u boş metni çözemez).
+    propertyType:
+      Number(form.propertyType) > 0 ? Number(form.propertyType) : null,
 
     applicantNote: note,
 
