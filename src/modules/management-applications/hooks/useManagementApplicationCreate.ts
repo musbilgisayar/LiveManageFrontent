@@ -312,7 +312,8 @@ export function useManagementApplicationCreate() {
             },
           );
 
-          if (relationResponse.ok) {
+          // Uç nokta belgeyi zarfsız döner (ok alanı yok); HTTP hatasında fetcher fırlatır.
+          if (relationResponse && relationResponse.ok !== false) {
             uploadedDocumentCount += 1;
           } else {
             failedDocumentCount += 1;

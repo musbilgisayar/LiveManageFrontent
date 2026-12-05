@@ -8,6 +8,7 @@ import type {
   ManagedPropertyApplicationListResponseDto,
   ManageManagedPropertyApplicationRequestDto,
   RequestApplicantActionRequestDto,
+  SubmitApplicantActionRequestDto,
 } from "../types/ManagementApplication.types";
 
 // BU BÖLÜMDE YÖNETİM BAŞVURULARI İLE İLGİLİ SERVİSLER YER ALIYOR.
@@ -31,6 +32,16 @@ export async function getApplicationDetail(
     await getWebFetcher(
       `${BASE_URL}/${applicationId}`
     );
+
+  // Zarf ok:false dönerse detay verisi gibi kullanılmasın: SWR "error" durumuna geçsin.
+  // (HTTP hata kodlarında fetcher zaten hata fırlatır.)
+  if (!response || response.ok === false) {
+    throw new Error(
+      response?.userMessage ||
+        response?.message ||
+        "management-applications:admin.detail.load.error"
+    );
+  }
 
   return (
     response?.data?.data ??
@@ -75,6 +86,18 @@ export async function requestDocumentRevision(
 ) {
   return await postWebFetcher(
     `${BASE_URL}/${applicationId}/request-applicant-action`,
+    request,
+  );
+}
+
+// BAŞVURANIN AÇIK TALEBE YANITI
+
+export async function submitApplicantAction(
+  applicationId: string,
+  request: SubmitApplicantActionRequestDto,
+) {
+  return await postWebFetcher(
+    `${BASE_URL}/${applicationId}/submit-applicant-action`,
     request,
   );
 }
@@ -144,7 +167,16 @@ export async function uploadFileDocument({
     },
   );
 
-  return await response.json();
+  // Dosya servisi başarıda FileDocument'ı zarfsız döner, hatada { message, userMessage } döner.
+  // Çağıranlar ok/data/userMessage beklediği için yanıtı tek biçime getiriyoruz.
+  const body = await response.json().catch(() => null);
+
+  return {
+    ok: response.ok,
+    data: response.ok ? body : null,
+    message: response.ok ? null : body?.message ?? null,
+    userMessage: response.ok ? null : body?.userMessage ?? null,
+  };
 }
 
 //*********************************** */

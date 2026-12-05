@@ -2,6 +2,11 @@
 // Yönetim başvurularının create/edit ekranları için merkezi type tanımları.
 // Not: Backend DTO isimleri korunur; UI modelleri ise ekranda kullanılacak normalize edilmiş alanları taşır.
 
+import type {
+  SubmitWorkflowActionDto,
+  WorkflowActionRequestDto,
+} from "@/workflow";
+
 
 export interface ManagementApplicationAddressForm {
   addressId: string | null;
@@ -398,7 +403,14 @@ export interface ManagementApplicationDetailDto {
   autoCreateUnitsAfterApproval: boolean;
   isActive: boolean;
   uiState: ApplicationUiStateDto;
+  /** Başvuru için açık belge/düzeltme talebi (yoksa null). */
+  activeWorkflow?: WorkflowActionRequestDto | null;
 }
+
+/** Başvuranın açık talebe verdiği yanıt (POST …/submit-applicant-action). */
+export type SubmitApplicantActionRequestDto = {
+  actions: SubmitWorkflowActionDto[];
+};
 
 export interface ManagedPropertyApplicationListItemDto {
   id: string;

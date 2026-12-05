@@ -35,8 +35,8 @@ import { useI18nNs } from "@/app/context/i18nContext";
 import useManagementApplicationList from "../hooks/useManagementApplicationList";
 
 import type {
+  EnumDisplayDto,
   ManagedPropertyApplicationListItemDto,
-  ManagedPropertyApplicationStatus,
 } from "../types/ManagementApplication.types";
 
 const NS = "management-applications:myList";
@@ -568,7 +568,8 @@ function mapApplicationListItem(
 
   return {
     id: item.id,
-    applicationNumber: `APP-${item.id.slice(0, 8).toUpperCase()}`,
+    applicationNumber:
+      item.applicationNumber || `APP-${item.id.slice(0, 8).toUpperCase()}`,
     propertyName: item.propertyName,
     location: item.addressId
       ? `${t(`${NS}.cards.addressId`)}: ${item.addressId}`
@@ -583,14 +584,19 @@ function mapApplicationListItem(
   };
 }
 
+// Backend: ManagedPropertyApplicationStatus
+// (Pending=0, UnderReview=1, WaitingForApplicant=2, Approved=3, Rejected=4, Cancelled=5)
 function mapApplicationStatus(
-  status: ManagedPropertyApplicationStatus,
+  status: EnumDisplayDto | number | null | undefined,
 ): ApplicationStatus {
-  if (status === 1) return "underReview";
-  if (status === 2) return "approved";
-  if (status === 3) return "rejected";
-  if (status === 4) return "cancelled";
-  if (status === 5) return "documentRequested";
+  const value =
+    typeof status === "number" ? status : status?.value;
+
+  if (value === 1) return "underReview";
+  if (value === 2) return "documentRequested";
+  if (value === 3) return "approved";
+  if (value === 4) return "rejected";
+  if (value === 5) return "cancelled";
 
   return "pending";
 }

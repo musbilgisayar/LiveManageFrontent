@@ -17,6 +17,7 @@ import DocumentsCard from "../components/admin-detail/DocumentsCard";
 import PropertyInfoCard from "../components/admin-detail/PropertyInfoCard";
 import SystemChecksCard from "../components/admin-detail/SystemChecksCard";
 import TimelineCard from "../components/admin-detail/TimelineCard";
+import ApplicantTasksCard from "../components/applicant-detail/ApplicantTasksCard";
 import MetaChip from "../components/admin-detail/shared/MetaChip";
 
 import { useI18nNs } from "@/app/context/i18nContext";
@@ -148,6 +149,20 @@ export default function ManagementApplicationDetailView({
           }`}
         />
       </Stack>
+
+      {/* BAŞVURANDAN İSTENENLER (sadece başvuran görür; backend sections.applicantTasks ile belirler) */}
+
+      {sections.applicantTasks &&
+        statusCode === "WaitingForApplicant" &&
+        application.activeWorkflow && (
+          <ApplicantTasksCard
+            applicationId={application.id}
+            workflow={application.activeWorkflow}
+            onCompleted={() => {
+              void mutate();
+            }}
+          />
+        )}
 
       {/* ÜST GRID */}
 

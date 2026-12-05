@@ -1,22 +1,31 @@
 // src/workflow/renderer/WorkflowTaskRenderer.tsx
+"use client";
 
-import { Alert, Box } from "@mui/material";
+import { Alert, Box, Stack, TextField } from "@mui/material";
+
+import { useI18nNs } from "@/app/context/i18nContext";
 
 import { WorkflowTaskType } from "../types/enums";
-import {
-  CheckboxTask,
-  TextInputTask,
-  UploadDocumentTask,
-} from "../tasks";
+// Barrel (../tasks) yerine doğrudan dosyalar: iskeletteki henüz boş görev dosyaları içeri alınmasın.
+import CheckboxTask from "../tasks/common/CheckboxTask";
+import TextInputTask from "../tasks/common/TextInputTask";
+import UploadDocumentTask from "../tasks/document/UploadDocumentTask";
 
-import { WorkflowTaskRendererProps } from "./WorkflowTaskRendererProps";
+import {
+  WorkflowTaskRendererProps,
+  WorkflowTaskRendererValue,
+} from "./WorkflowTaskRendererProps";
 
 export default function WorkflowTaskRenderer({
   task,
   readonly = false,
+  showNote = false,
   onChange,
+  onNoteChange,
 }: WorkflowTaskRendererProps) {
-  const handleChange = (value: string | number | boolean | null) => {
+  const { t } = useI18nNs("workflow");
+
+  const handleChange = (value: WorkflowTaskRendererValue) => {
     onChange?.(task.id, value);
   };
 
@@ -30,7 +39,23 @@ export default function WorkflowTaskRenderer({
         bgcolor: "background.paper",
       }}
     >
-      {renderTask()}
+      <Stack spacing={1.5}>
+        {renderTask()}
+
+        {showNote && !readonly && (
+          <TextField
+            size="small"
+            fullWidth
+            multiline
+            minRows={2}
+            label={t("workflow:task.note.label")}
+            placeholder={t("workflow:task.note.placeholder")}
+            value={task.note ?? ""}
+            onChange={(event) => onNoteChange?.(task.id, event.target.value)}
+            inputProps={{ maxLength: 2000 }}
+          />
+        )}
+      </Stack>
     </Box>
   );
 
@@ -42,6 +67,8 @@ export default function WorkflowTaskRenderer({
             title={task.title}
             description={task.description}
             readonly={readonly}
+            files={Array.isArray(task.value) ? task.value : []}
+            onFilesChange={handleChange}
           />
         );
 
@@ -77,7 +104,7 @@ export default function WorkflowTaskRenderer({
       default:
         return (
           <Alert severity="warning">
-            Desteklenmeyen workflow görev tipi.
+            {t("workflow:task.unsupported")}
           </Alert>
         );
     }
