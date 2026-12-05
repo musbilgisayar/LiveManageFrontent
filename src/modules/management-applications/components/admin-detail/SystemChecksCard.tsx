@@ -121,6 +121,13 @@ export default function SystemChecksCard({
   );
 }
 
+// Backend: ManagedPropertyApplicationAssessmentService ("passed" | "warning" | "failed")
+const KNOWN_CHECK_STATUSES = new Set([
+  "passed",
+  "warning",
+  "failed",
+]);
+
 function SystemCheckRow({
   check,
 }: {
@@ -129,11 +136,21 @@ function SystemCheckRow({
   const theme =
     useTheme<Theme>();
 
+  const { t } =
+    useI18nNs(
+      "management-applications"
+    );
+
   const color =
     getCheckColor(
       theme,
       check.status
     );
+
+  const statusLabel =
+    KNOWN_CHECK_STATUSES.has(check.status)
+      ? t(`admin.detail.systemChecks.status.${check.status}`)
+      : check.status;
 
   return (
     <Box sx={{ py: 1.25 }}>
@@ -220,7 +237,7 @@ function SystemCheckRow({
         <Chip
           size="small"
           label={
-            check.status
+            statusLabel
           }
           sx={{
             flexShrink: 0,
