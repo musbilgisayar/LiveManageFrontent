@@ -15,6 +15,7 @@ import type { Theme } from "@mui/material/styles";
 import { IconClock } from "@tabler/icons-react";
 
 import { useI18nNs } from "@/app/context/i18nContext";
+import { formatDateTime } from "@/modules/users/utils/userDetail.formatters";
 
 import SectionCard from "./shared/SectionCard";
 
@@ -49,7 +50,7 @@ export default function TimelineCard({
             variant="body2"
             color="text.secondary"
           >
-            Henüz işlem geçmişi yok.
+            {t("admin.detail.timeline.empty")}
           </Typography>
         ) : (
           timeline.map(
@@ -76,6 +77,22 @@ function TimelineRow({
 }) {
   const theme =
     useTheme<Theme>();
+
+  const { lang } =
+    useI18nNs(
+      "management-applications"
+    );
+
+  const occurredAt =
+    formatDateTime(
+      item.occurredAtUtc,
+      lang
+    );
+
+  // Aktör bilinmiyorsa (örn. belge yükleme) sadece tarih gösterilir.
+  const meta = item.actorName
+    ? `${item.actorName} • ${occurredAt}`
+    : occurredAt;
 
   return (
     <Stack
@@ -125,12 +142,7 @@ function TimelineRow({
               "anywhere",
           }}
         >
-          {item.actorName ??
-            "Sistem"}
-          {" • "}
-          {
-            item.occurredAtUtc
-          }
+          {meta}
         </Typography>
 
         {item.description && (
