@@ -249,11 +249,19 @@ export interface ManagementApplicationDocumentDto {
 
   contentType: string | null;
 
-  fileSize: number;
+  fileSize: number | null;
 
-  documentType: string;
+  /** Backend: ManagedPropertyApplicationDocumentType (sayı) */
+  documentType: number;
 
-  status: string;
+  /** Backend'in çevirdiği belge türü metni */
+  documentTypeText: string | null;
+
+  /** Backend: ManagedPropertyApplicationDocumentStatus — Pending=1, Valid=2, RevisionRequired=3, Rejected=4 */
+  status: number;
+
+  /** Backend'in çevirdiği durum metni */
+  statusText: string | null;
 
   isRequired: boolean;
 
@@ -263,7 +271,7 @@ export interface ManagementApplicationDocumentDto {
 
   reviewNote: string | null;
 
-  createdAt: string;
+  uploadedAtUtc: string;
 
   reviewedAtUtc: string | null;
 }

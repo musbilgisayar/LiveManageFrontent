@@ -24,6 +24,8 @@ import { useI18nNs } from "@/app/context/i18nContext";
 
 import SectionCard from "./shared/SectionCard";
 
+import { formatDateTime } from "@/modules/users/utils/userDetail.formatters";
+
 import type {
   ManagementApplicationDocumentDto,
 } from "../../types/ManagementApplication.types";
@@ -94,6 +96,11 @@ function DocumentRow({
 }) {
   const theme =
     useTheme<Theme>();
+
+  const { t, lang } =
+    useI18nNs(
+      "management-applications"
+    );
 
   const [isDownloading, setIsDownloading] =
     useState(false);
@@ -184,9 +191,8 @@ const handleDownload =
                 lineHeight: 1.35,
               }}
             >
-              {
-                doc.documentType
-              }
+              {doc.documentTypeText ??
+                t("admin.detail.documents.unknownType")}
             </Typography>
 
             <Typography
@@ -216,10 +222,9 @@ const handleDownload =
                 variant="caption"
                 color="text.secondary"
               >
-                {
+                {formatFileSize(
                   doc.fileSize
-                }{" "}
-                byte
+                )}
               </Typography>
 
               <Typography
@@ -233,9 +238,10 @@ const handleDownload =
                 variant="caption"
                 color="text.secondary"
               >
-                {
-                  doc.createdAt
-                }
+                {formatDateTime(
+                  doc.uploadedAtUtc,
+                  lang
+                )}
               </Typography>
             </Stack>
 
@@ -267,7 +273,8 @@ const handleDownload =
           <Chip
             size="small"
             label={
-              doc.status
+              doc.statusText ??
+              t("admin.detail.documents.unknownStatus")
             }
             sx={{
               fontWeight: 700,
@@ -320,27 +327,37 @@ const handleDownload =
   );
 }
 
+// Backend: ManagedPropertyApplicationDocumentStatus
+const DOCUMENT_STATUS = {
+  pending: 1,
+  valid: 2,
+  revisionRequired: 3,
+  rejected: 4,
+} as const;
+
 function getDocumentColor(
   theme: Theme,
-  status: unknown
+  status: number
 ) {
-  const normalizedStatus =
-    String(status ?? "")
-      .toLowerCase()
-      .trim();
-
-  switch (normalizedStatus) {
-
-    case "approved":
+  switch (status) {
+    case DOCUMENT_STATUS.valid:
       return theme.palette.success.main;
 
-    case "pending":
+    case DOCUMENT_STATUS.pending:
+    case DOCUMENT_STATUS.revisionRequired:
       return theme.palette.warning.main;
 
-    case "rejected":
+    case DOCUMENT_STATUS.rejected:
       return theme.palette.error.main;
 
     default:
       return theme.palette.info.main;
   }
+}
+
+function formatFileSize(size: number | null | undefined) {
+  if (size == null) return "—";
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
