@@ -403,6 +403,10 @@ export interface ManagementApplicationDetailDto {
 export interface ManagedPropertyApplicationListItemDto {
   id: string;
   applicantUserId: string;
+  /** Başvuranın adı soyadı (yönetici listesinde dolu gelir). */
+  applicantFullName?: string | null;
+  /** Başvuranın e-posta adresi (yönetici listesinde dolu gelir). */
+  applicantEmail?: string | null;
   managedPropertyId: string | null;
   addressId: string;
   applicationNumber: string;

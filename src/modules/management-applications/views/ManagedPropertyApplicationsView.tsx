@@ -19,6 +19,8 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 
 import { useApplications } from "../hooks/useApplications";
 import { useI18n } from "@/app/context/i18nContext";
@@ -262,6 +264,37 @@ export default function ManagedPropertyApplicationsView() {
             <Typography color="text.secondary">
               {item.applicationNumber}
             </Typography>
+
+            {(item.applicantFullName || item.applicantEmail) && (
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={{ xs: 0.5, sm: 2.5 }}
+                sx={{ color: "text.secondary" }}
+              >
+                {item.applicantFullName && (
+                  <Stack direction="row" spacing={0.75} alignItems="center">
+                    <PersonOutlineOutlinedIcon fontSize="small" />
+                    <Typography variant="body2" fontWeight={600} color="text.primary">
+                      {item.applicantFullName}
+                    </Typography>
+                  </Stack>
+                )}
+
+                {item.applicantEmail && (
+                  <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
+                    <MailOutlineOutlinedIcon fontSize="small" />
+                    <Typography
+                      variant="body2"
+                      component="a"
+                      href={`mailto:${item.applicantEmail}`}
+                      sx={{ color: "inherit", textDecoration: "none", overflowWrap: "anywhere", "&:hover": { textDecoration: "underline" } }}
+                    >
+                      {item.applicantEmail}
+                    </Typography>
+                  </Stack>
+                )}
+              </Stack>
+            )}
 
             <Typography>
               {item.description}
