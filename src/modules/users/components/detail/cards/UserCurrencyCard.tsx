@@ -88,7 +88,7 @@ export default function UserCurrencyCard({
     setSaveOk(null);
 
     try {
-      const json: any = await patchWebFetcher("/api/v1.0/account/me", {
+      const json: any = await patchWebFetcher("/api/v1.0/UserProfile/me", {
         preferredCurrency: next,
       });
 
@@ -101,8 +101,7 @@ export default function UserCurrencyCard({
         );
       }
 
-      await mutate("/api/v1.0/account/me");
-      await mutate("/api/v1.0/userprofile/me");
+      await mutate("/api/v1.0/UserProfile/me");
       onUpdated?.();
 
       setSaveOk(

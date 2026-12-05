@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   });
 
   return proxyJsonWithWebAuthCached(req, {
-    url: "/api/v1.0/account/me",
+    url: "/api/v1.0/UserProfile/me",
     method: "GET",
     logLabel: "UserProfile.Me.GET",
     authMode: "client-or-service-token",
@@ -124,7 +124,7 @@ export async function PATCH(req: NextRequest) {
   });
 
   return proxyJsonWithWebAuthCached(req, {
-    url: "/api/v1.0/account/me",
+    url: "/api/v1.0/UserProfile/me",
     method: "PATCH",
     body: bodyText,
     logLabel: "UserProfile.Me.PATCH",

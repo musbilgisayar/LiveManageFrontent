@@ -22,7 +22,7 @@ import { useI18nNs } from "@/app/context/i18nContext";
 
 import { documentCatalog } from "./constants";
 
-import type { UploadedFileItem } from "../../types/managementApplication.types";
+import type { UploadedFileItem } from "../../types/ManagementApplication.types";
 
 type UploadedDocumentListProps = {
   files: UploadedFileItem[];

@@ -19,7 +19,7 @@ import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 
 import { useI18nNs } from "@/app/context/i18nContext";
-import type { AdminUserDetailDto } from "../../../types/UserDetail.types";
+import type { AdminUserDetailDto } from "../../../types/detail/AdminUserDetailDto";
 import UserDetailCard from "./UserDetailCard";
 import EmailChangeCard from "./EmailChangeCard";
 import { formatNullable } from "../../../utils/userDetail.formatters";
@@ -41,7 +41,11 @@ export default function EmailManagerCard({ user }: Props) {
     return value === `[${key}]` ? fallback : value;
   };
 
-  const activeEmail = fallbackText(formatNullable(user.contact?.email));
+
+  const activeEmail = fallbackText(
+    formatNullable(user.contact?.email)
+  );
+
   const isEmailVerified = !!user.verification?.isEmailConfirmed;
 
   return (
@@ -264,7 +268,9 @@ export default function EmailManagerCard({ user }: Props) {
 
         <Collapse in={isEmailFormOpen} timeout="auto" unmountOnExit>
           <Box sx={{ pt: 2 }}>
-            <EmailChangeCard initialEmail={user.contact?.email ?? ""} />
+            <EmailChangeCard
+              initialEmail={user.contact?.email ?? ""}
+            />
           </Box>
         </Collapse>
       </Stack>

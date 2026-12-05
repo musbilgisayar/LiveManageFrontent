@@ -1,7 +1,8 @@
+//src/modules/management-applications/hooks/useManagementApplicationReviewDetail.ts
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 
 import {
   getAdminManagementApplicationDetail,
@@ -16,7 +17,11 @@ export default function useManagementApplicationReviewDetail(
 ) {
   const isSuperAdmin = useIsSuperAdminScope();
   const params = useParams<{ locale?: string }>();
+  const searchParams = useSearchParams();
   const locale = params?.locale ?? "tr";
+  const scope = searchParams.get("scope")?.trim().toLowerCase();
+  const useGlobalScope =
+    isSuperAdmin || scope === "global" || scope === "all";
 
   const [data, setData] =
     useState<AdminManagementApplicationDetail | null>(null);
@@ -35,7 +40,7 @@ export default function useManagementApplicationReviewDetail(
     setErrorMessage(null);
 
     try {
-      const response = isSuperAdmin
+      const response = useGlobalScope
         ? await getGlobalAdminManagementApplicationDetail(applicationId)
         : await getAdminManagementApplicationDetail(applicationId);
 
@@ -57,7 +62,7 @@ export default function useManagementApplicationReviewDetail(
     } finally {
       setIsLoading(false);
     }
-  }, [applicationId, isSuperAdmin, locale]);
+  }, [applicationId, locale, useGlobalScope]);
 
   useEffect(() => {
     void load();
@@ -67,7 +72,7 @@ export default function useManagementApplicationReviewDetail(
     data,
     isLoading,
     errorMessage,
-    isSuperAdmin,
+    isSuperAdmin: useGlobalScope,
     reload: load,
   };
 }

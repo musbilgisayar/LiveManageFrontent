@@ -1,12 +1,13 @@
+//src/modules/management-applications/components/create/constants.tsx
 import React from "react";
 import { IconBuildingCommunity, IconHome } from "@tabler/icons-react";
 
 import type {
-  ManagementStructureType,
   RepresentationType,
   RequiredDocumentKind,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
+import { PropertyType } from "../../types/ManagementApplication.types";
 export const premiumFieldSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: 2.5,
@@ -74,7 +75,7 @@ export const premiumFieldSx = {
 } as const;
 
 export const structureOptions: Array<{
-  value: ManagementStructureType;
+  value: PropertyType;
   labelKey: string;
   descriptionKey: string;
   fallbackLabel: string;
@@ -82,7 +83,7 @@ export const structureOptions: Array<{
   icon: React.ReactNode;
 }> = [
   {
-    value: "site",
+     value: PropertyType.Site,
     labelKey: "management-applications:create.options.structure.site.label",
     descriptionKey:
       "management-applications:create.options.structure.site.description",
@@ -92,7 +93,7 @@ export const structureOptions: Array<{
     icon: <IconBuildingCommunity size={28} stroke={1.9} />,
   },
   {
-    value: "apartment",
+    value: PropertyType.Apartment,
     labelKey:
       "management-applications:create.options.structure.apartment.label",
     descriptionKey:
@@ -239,7 +240,7 @@ export const documentCatalog: Record<
   },
 };
 
-export function getStructureFallbackLabel(value: ManagementStructureType) {
+export function getStructureFallbackLabel(value: PropertyType) {
   return (
     structureOptions.find((item) => item.value === value)?.fallbackLabel ?? "-"
   );

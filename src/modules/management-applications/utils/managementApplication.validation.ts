@@ -3,7 +3,7 @@ import type {
   ManagementApplicationFormErrors,
   ManagementApplicationFormState,
   WizardStepId,
-} from "../types/managementApplication.types";
+} from "../types/ManagementApplication.types";
 
 type TranslateFn = (key: string) => string;
 

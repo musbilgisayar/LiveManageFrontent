@@ -32,7 +32,7 @@ import {
 
 import { useI18nNs } from "@/app/context/i18nContext";
 import { useAuth } from "@/app/context/AuthContext";
-import { useAccountMe } from "@/modules/profile/hooks/useAccountMe";
+import { useMyProfile } from "@/modules/profile/hooks/useMyProfile";
 import { useUserPhoneNumbersUltimate } from "@/modules/users/hooks/useUserPhoneNumbers_ultimate";
 
 import WizardFooter from "../components/create/WizardFooter";
@@ -62,7 +62,7 @@ import type {
   ManagementApplicationFormState,
   RequiredDocumentKind,
   UploadedFileItem,
-} from "../types/managementApplication.types";
+} from "../types/ManagementApplication.types";
 
 function cleanText(value?: string | null): string {
   return (value ?? "").trim();
@@ -111,7 +111,7 @@ export default function ManagementApplicationCreateView() {
   const router = useRouter();
   const theme = useTheme<Theme>();
   const { t: tNs } = useI18nNs("management-applications");
-  const { user } = useAccountMe();
+  const { profile } = useMyProfile();
   const { user: authUser } = useAuth();
 
   const t = (key: string, fallback?: string) => {
@@ -142,13 +142,18 @@ export default function ManagementApplicationCreateView() {
 
   const compactFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const accountRecord = user as Record<string, unknown> | null;
+  
+ 
+  const accountRecord =  profile as unknown as Record<string, unknown> | null;
   const selfProfileRecord = accountRecord;
   const selfIdentityRecord =
     selfProfileRecord?.identity &&
     typeof selfProfileRecord.identity === "object"
       ? (selfProfileRecord.identity as Record<string, unknown>)
       : null;
+
+
+      
   const selfContactRecord =
     selfProfileRecord?.contact && typeof selfProfileRecord.contact === "object"
       ? (selfProfileRecord.contact as Record<string, unknown>)
@@ -526,45 +531,45 @@ export default function ManagementApplicationCreateView() {
       .join(", ");
   }, [form.address]);
 
-  const stepCompletion = useMemo(
-    () => ({
-      basic:
-        !!form.propertyName.trim() &&
-        !!form.applicantType &&
-        !!form.structureType &&
-        !!form.representationType &&
-        !!form.taxOrIdentityNumber.trim() &&
-        !!form.authorityStartDate.trim() &&
-        !validationErrors.authorityEndDate,
+const stepCompletion = useMemo(
+  () => ({
+    basic:
+      !!form.propertyName.trim() &&
+      !!form.applicantType &&
+      form.propertyType !== null &&
+      form.propertyType !== undefined &&
+      !!form.representationType &&
+      !!form.taxOrIdentityNumber.trim() &&
+      !!form.authorityStartDate.trim() &&
+      !validationErrors.authorityEndDate,
 
-      address:
-        !!form.address.countryCode.trim() &&
-        !!form.address.provinceId.trim() &&
-        !!form.address.districtId.trim() &&
-        !!form.address.neighborhoodId.trim() &&
-        !!form.address.street.trim() &&
-        !!form.address.buildingNumber.trim() &&
-        !!form.address.postalCode.trim() &&
-        blockCount > 0 &&
-        totalUnitCount > 0,
+    address:
+      !!form.address.countryCode.trim() &&
+      !!form.address.provinceId.trim() &&
+      !!form.address.districtId.trim() &&
+      !!form.address.neighborhoodId.trim() &&
+      !!form.address.street.trim() &&
+      !!form.address.buildingNumber.trim() &&
+      !!form.address.postalCode.trim() &&
+      blockCount > 0 &&
+      totalUnitCount > 0,
 
-      documents: requiredDocumentsMissing.length === 0,
+    documents: requiredDocumentsMissing.length === 0,
 
-      review:
-        form.consentAccuracy &&
-        form.consentAuthority &&
-        form.consentPrivacy &&
-        form.consentContract,
-    }),
-    [
-      blockCount,
-      form,
-      requiredDocumentsMissing.length,
-
-      totalUnitCount,
-      validationErrors.authorityEndDate,
-    ],
-  );
+    review:
+      form.consentAccuracy &&
+      form.consentAuthority &&
+      form.consentPrivacy &&
+      form.consentContract,
+  }),
+  [
+    blockCount,
+    form,
+    requiredDocumentsMissing.length,
+    totalUnitCount,
+    validationErrors.authorityEndDate,
+  ],
+);
 
   const completedStepCount =
     Object.values(stepCompletion).filter(Boolean).length;

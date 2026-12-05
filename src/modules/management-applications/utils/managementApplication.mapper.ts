@@ -5,7 +5,7 @@ import type {
   ManagementApplicantType,
   ManagementApplicationFormState,
   RepresentationType,
-} from "../types/managementApplication.types";
+} from "../types/ManagementApplication.types";
 
 function toPositiveInt(value?: string | null): number {
   const parsed = Number.parseInt(value || "0", 10);
@@ -84,6 +84,10 @@ export function mapManagementApplicationFormToCreateDto(
     commercialUnitCount: toPositiveInt(form.commercialUnitCount),
 
     blockCount: toPositiveInt(form.blockCount) || null,
+
+    // YENİ
+
+    propertyType: form.propertyType,
 
     applicantNote: note,
 

@@ -27,8 +27,11 @@ export type RefreshResult = {
   reason?: string;
 };
 
-export const DEFAULT_JSON_TIMEOUT_MS = 20_000;
-
+ 
+export const DEFAULT_JSON_TIMEOUT_MS =
+  process.env.NODE_ENV === "production"
+    ? 20_000
+    : 300_000;
 /**
  * Türkçe not:
  * Development ortamında 14 dakika çok agresifti.

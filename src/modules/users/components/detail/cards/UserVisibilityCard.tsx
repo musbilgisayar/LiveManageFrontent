@@ -101,7 +101,7 @@ export default function UserVisibilityCard({
     setSaveOk(null);
 
     try {
-      const json: any = await patchWebFetcher("/api/v1.0/account/me", {
+      const json: any = await patchWebFetcher("/api/v1.0/UserProfile/me", {
         isPublic: nextIsPublic,
         visibilityLevel: nextVisibility,
       });
@@ -115,7 +115,7 @@ export default function UserVisibilityCard({
         );
       }
 
-      await mutate("/api/v1.0/account/me");
+      await mutate("/api/v1.0/UserProfile/me");
       await mutate("/api/v1.0/userprofile/me");
       onUpdated?.();
 

@@ -1,3 +1,4 @@
+//src/modules/users/components/detail/cards/CreatePasswordCard.tsx
 "use client";
 
 import React, { useMemo, useState } from "react";

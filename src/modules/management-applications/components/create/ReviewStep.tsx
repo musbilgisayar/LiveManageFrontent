@@ -20,7 +20,7 @@ import type {
   ManagementApplicationFormErrors as FormErrors,
   ManagementApplicationFormState as FormState,
   UploadedFileItem,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type ReviewStepProps = {
   form: FormState;
@@ -103,9 +103,9 @@ totalUnitCount,
     return value;
   };
 
-  const structure = structureOptions.find(
-    (item) => item.value === form.structureType,
-  );
+const structure = structureOptions.find(
+  (item) => item.value === form.propertyType,
+);
 
   const representation = representationOptions.find(
     (item) => item.value === form.representationType,

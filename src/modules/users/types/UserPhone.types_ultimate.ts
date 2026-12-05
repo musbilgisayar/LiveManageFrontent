@@ -2,8 +2,12 @@
 
 export type UserPhoneTypeUltimate = "Mobile" | "Home" | "Work" | "Other";
 
-export type UserPhoneFormPhoneTypeUltimate = 0 | 1 | 2 | 3;
-
+ 
+export type UserPhoneFormPhoneTypeUltimate =
+  | "Mobile"
+  | "Home"
+  | "Work"
+  | "Other";
 export interface UserPhoneNumberDtoUltimate {
   phoneId: string;
   userId: string;

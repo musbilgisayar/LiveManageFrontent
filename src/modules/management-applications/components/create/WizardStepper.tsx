@@ -22,7 +22,7 @@ import { useI18n } from "@/app/context/i18nContext";
 import type {
   WizardStep,
   WizardStepId,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type WizardStepperProps = {
   steps: WizardStep[];

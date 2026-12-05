@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-  getGlobalManagementApplications,
-  getMyManagementApplications,
+ 
+  getApplications,
 } from "../services/managementApplication.service";
 
-import type { ManagedPropertyApplicationListItemDto } from "../types/managementApplication.types";
+import type { ManagedPropertyApplicationListItemDto } from "../types/ManagementApplication.types";
 
 type DashboardMode = "my" | "global";
 
@@ -74,7 +74,7 @@ export default function useManagementApplicationsDashboard(
       const response =
         mode === "global"
           ? await getGlobalManagementApplications()
-          : await getMyManagementApplications();
+          : await getApplications();
 
       if (!response.ok) {
         setItems([]);

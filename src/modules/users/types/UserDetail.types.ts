@@ -1,98 +1,86 @@
 // src/modules/users/types/UserDetail.types.ts
 
-export type RoleSummaryDto = {
-  roleId: string;
-  roleName: string;
-  isActive: boolean;
-};
-
-export type UserIdentityBlock = {
+export type UserProfileUserDto = {
   id: string;
   userName: string;
-  normalizedUserName: string;
   firstName?: string | null;
   lastName?: string | null;
-  middleName?: string | null;
   fullName?: string | null;
-  isVerified: boolean;
-  isSuspended: boolean;
-  suspensionReason?: string | null;
-};
 
-export type UserContactBlock = {
-  email: string;
-  phoneNumber: string;
-  phoneCountryCode?: string | null;
-  secondaryPhoneNumber?: string | null;
-  emailForNotifications?: string | null;
-  profilePhotoUrl?: string | null;
-  coverPhotoUrl?: string | null;
-};
+  email?: string | null;
+  phoneNumber?: string | null;
 
-export type UserVerificationBlock = {
   isEmailConfirmed: boolean;
   isPhoneConfirmed: boolean;
-  isVerified: boolean;
-  emailConfirmedAt?: string | null;
-  phoneConfirmedAt?: string | null;
+
+  cultureCode?: string | null;
+  timeZone?: string | null;
+
+  tenantId?: string | null;
 };
 
-export type UserSecurityBlock = {
-  twoFactorEnabled: boolean;
-  lockoutEnabled: boolean;
-  lockoutEnd?: string | null;
-  accessFailedCount: number;
-  lastLoginDate?: string | null;
-  lastKnownIp?: string | null;
-  passwordAlgorithm: string;
-  hasPassword: boolean;
-  externalProviders: string[];
-  hasSalt: boolean;
-  isAuthenticatorConfigured: boolean;
-  isSuspended: boolean;
-  suspensionReason?: string | null;
-};
+export type UserProfileResponseDto = {
+  appUserId: string;
 
-export type UserProfileBlock = {
+  middleName?: string | null;
+  fullName?: string | null;
+
   dateOfBirth?: string | null;
-  gender?: string | null;
+  gender?: number | null;
+
+  profilePhotoUrl?: string | null;
+  coverPhotoUrl?: string | null;
+
+  secondaryPhoneNumber?: string | null;
+  emailForNotifications?: string | null;
+
   jobTitle?: string | null;
   companyName?: string | null;
   department?: string | null;
   professionalSummary?: string | null;
-  tenantId: string;
-};
 
-export type UserPreferenceBlock = {
-  cultureCode: string;
-  timeZone: string;
   preferredCurrency?: string | null;
   dateFormat?: string | null;
   timeFormat?: string | null;
+
   isPublic: boolean;
-  visibilityLevel: string;
-};
+  visibilityLevel: number;
 
-export type UserAuditBlock = {
-  createdAt: string;
-  updatedAt?: string | null;
   lastUpdatedAt?: string | null;
-  isDeleted: boolean;
-  deletedAt?: string | null;
-  deletedByUserId?: string | null;
-  deleteReason?: string | null;
-  deletedBySource?: string | null;
 };
 
-export type AdminUserDetailDto = {
-  identity: UserIdentityBlock;
-  contact: UserContactBlock;
-  verification: UserVerificationBlock;
-  security: UserSecurityBlock;
-  profile: UserProfileBlock;
-  preferences: UserPreferenceBlock;
-  audit: UserAuditBlock;
-  roles: RoleSummaryDto[];
+export type UserProfileSecurityDto = {
+  twoFactorEnabled: boolean;
+  lockoutEnabled: boolean;
+
+  lockoutEnd?: string | null;
+
+  accessFailedCount: number;
+
+  isSuspended: boolean;
+};
+
+export type UserProfileAuditDto = {
+  createdAt?: string | null;
+  updatedAt?: string | null;
+
+  updatedByUserId?: string | null;
+};
+
+export type UserProfileMeDto = {
+  user: UserProfileUserDto;
+
+  profile: UserProfileResponseDto | null;
+
+  security: UserProfileSecurityDto;
+
+  audit: UserProfileAuditDto;
+
+  roles: string[];
+
+  permissions: string[];
+
+  effectivePermissions: string[];
 };
 
 export type UserDetailTabKey =

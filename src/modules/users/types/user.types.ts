@@ -8,28 +8,29 @@ export interface ApiEnvelope<T> {
 
 export interface PagedResultDto<T> {
   items: T[];
-  pageNumber: number;
-  pageSize: number;
   totalCount: number;
-  totalPages: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface UserListItemDto {
   id: string;
-  userName?: string | null;
-  email?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  fullName?: string | null;
-  phoneNumber?: string | null;
 
-  isActive?: boolean | null;
-  isDeleted?: boolean | null;
-  emailConfirmed?: boolean | null;
-  phoneNumberConfirmed?: boolean | null;
+  userName: string;
+  displayName: string | null;
+  fullName: string;
 
-  createdAt?: string | null;
-  updatedAt?: string | null;
+  email: string;
+  phoneNumber: string;
 
-  roles?: string[] | null;
+  isVerified: boolean;
+  isSuspended: boolean;
+
+  lastLoginDate: string;
+
+  tenantId: string;
+  tenantName: string | null;
+
+  cultureCode: string;
+  timeZone: string;
 }

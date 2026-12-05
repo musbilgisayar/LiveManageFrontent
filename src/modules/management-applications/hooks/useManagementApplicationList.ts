@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useI18nNs } from "@/app/context/i18nContext";
 
-import { getMyManagementApplications } from "../services/managementApplication.service";
+import { getApplications } from "../services/managementApplication.service";
 
-import type { ManagedPropertyApplicationListItemDto } from "../types/managementApplication.types";
+import type { ManagedPropertyApplicationListItemDto } from "../types/ManagementApplication.types";
 
 const NS = "management-applications:myList";
 
@@ -32,7 +32,7 @@ export default function useManagementApplicationList() {
     setErrorMessage(null);
 
     try {
-      const response = await getMyManagementApplications();
+      const response = await getApplications();
 
       if (!response.ok) {
         setItems([]);

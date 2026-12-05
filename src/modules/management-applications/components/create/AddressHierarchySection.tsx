@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
 import type {
   ManagementApplicationAddressForm as AddressForm,
   ManagementApplicationFormErrors as FormErrors,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type AddressHierarchySectionProps = {
   value: AddressForm;

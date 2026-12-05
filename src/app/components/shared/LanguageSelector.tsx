@@ -118,7 +118,7 @@ export default function LanguageSelector() {
 
       try {
         if (isAuthenticated) {
-          const json: any = await patchWebFetcher("/api/v1.0/account/me", {
+          const json: any = await patchWebFetcher("/api/v1.0/UserProfile/me", {
             cultureCode,
           });
 

@@ -17,7 +17,7 @@ import { useI18nNs } from "@/app/context/i18nContext";
 import type {
   DocumentRequirement,
   RequiredDocumentKind,
-} from "../../../types/managementApplication.types";
+} from "../../../types/ManagementApplication.types";
 
 type DocumentRequirementProgressProps = {
   requirements: DocumentRequirement[];

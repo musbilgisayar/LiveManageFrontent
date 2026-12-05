@@ -20,9 +20,9 @@ import { IconCheck, IconMessage2, IconX } from "@tabler/icons-react";
 import { useI18nNs } from "@/app/context/i18nContext";
 
 import {
-  approveAdminManagementApplication,
-  rejectAdminManagementApplication,
-  requestRevisionForAdminManagementApplication,
+  approveApplication,
+  rejectApplication,
+  requestDocumentRevision,
 } from "../../services/managementApplication.service";
 
 import type {
@@ -70,73 +70,89 @@ export default function AdminDecisionPanel({
     );
   }
 
-  const handleSubmit = async () => {
-    if (isSubmitting) return;
+const handleSubmit = async () => {
+  if (isSubmitting) return;
 
-    if (
-      (decision === "revision" || decision === "reject") &&
-      !adminNote.trim()
-    ) {
-      setErrorMessageKey(
-        decision === "revision"
-          ? k("admin.detail.decision.validation.revisionNoteRequired")
-          : k("admin.detail.decision.validation.rejectReasonRequired"),
-      );
+  if (
+    (decision === "revision" || decision === "reject") &&
+    !adminNote.trim()
+  ) {
+    setErrorMessageKey(
+      decision === "revision"
+        ? k("admin.detail.decision.validation.revisionNoteRequired")
+        : k("admin.detail.decision.validation.rejectReasonRequired"),
+    );
 
-      return;
-    }
+    return;
+  }
 
-    setIsSubmitting(true);
-    setResultMessageKey(null);
-    setErrorMessageKey(null);
+  setIsSubmitting(true);
+  setResultMessageKey(null);
+  setErrorMessageKey(null);
 
-    const note = adminNote.trim() || null;
+  const note = adminNote.trim() || null;
 
-    try {
-      const response =
-        decision === "approve"
-          ? await approveAdminManagementApplication(applicationId, {
+  try {
+  const response =
+    decision === "approve"
+      ? await approveApplication(
+          applicationId,
+          {
+            reviewNote: note,
+            autoCreateUnitsAfterApproval: false,
+            notifyApplicant: true,
+          },
+        )
+      : decision === "revision"
+        ? await requestDocumentRevision(
+            applicationId,
+            {
               reviewNote: note,
-              autoCreateUnitsAfterApproval: false,
-            })
-          : decision === "revision"
-            ? await requestRevisionForAdminManagementApplication(
-                applicationId,
+              notifyApplicant: true,
+              actions: [
                 {
-                  reviewNote: note,
-                  requestedDocumentNote: note,
-                  autoCreateUnitsAfterApproval: false,
+                  taskType: 1,
+                  targetField: "identityDocument",
+                  adminNote: note,
+                  isRequired: true,
+                  sortOrder: 1,
                 },
-              )
-            : await rejectAdminManagementApplication(applicationId, {
-                reviewNote: note,
-                rejectReason: note,
-                autoCreateUnitsAfterApproval: false,
-              });
+              ],
+            },
+          )
+        : await rejectApplication(
+            applicationId,
+            {
+              reviewNote: note,
+              rejectReason: note,
+              autoCreateUnitsAfterApproval: false,
+              notifyApplicant: true,
+            },
+          );
 
-      if (!response.ok) {
-        setErrorMessageKey(
-          response.userMessage ||
-            response.message ||
-            k("admin.detail.decision.result.failed"),
-        );
+  if (!response?.ok) {
+    setErrorMessageKey(
+      response?.userMessage ||
+        response?.message ||
+        k("admin.detail.decision.result.failed"),
+    );
 
-        return;
-      }
+    return;
+  }
 
-      setResultMessageKey(
-        decision === "approve"
-          ? k("admin.detail.decision.result.approved")
-          : decision === "revision"
-            ? k("admin.detail.decision.result.revisionRequested")
-            : k("admin.detail.decision.result.rejected"),
-      );
+  setResultMessageKey(
+    decision === "approve"
+      ? k("admin.detail.decision.result.approved")
+      : decision === "revision"
+        ? k("admin.detail.decision.result.revisionRequested")
+        : k("admin.detail.decision.result.rejected"),
+  );
 
-      onCompleted?.();
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  onCompleted?.();
+} finally {
+  setIsSubmitting(false);
+}
+};
 
   return (
     <Stack spacing={2}>

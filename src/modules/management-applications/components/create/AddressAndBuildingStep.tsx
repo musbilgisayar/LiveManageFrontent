@@ -16,7 +16,7 @@ import type {
   ManagementApplicationAddressForm as AddressForm,
   ManagementApplicationFormErrors as FormErrors,
   ManagementApplicationFormState as FormState,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type AddressAndBuildingStepProps = {
   form: FormState;

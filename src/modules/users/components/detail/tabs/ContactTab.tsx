@@ -1,9 +1,12 @@
+// src/modules/users/components/detail/tabs/ContactTab.tsx
 "use client";
 
 import { Alert, Grid, Stack } from "@mui/material";
 
 import { useI18nNs } from "@/app/context/i18nContext";
-import type { AdminUserDetailDto } from "../../../types/UserDetail.types";
+
+import type { AdminUserDetailDto } from "../../../types/detail/AdminUserDetailDto";
+
 import AddressManagerCard from "../cards/AddressManagerCard";
 import EmailManagerCard from "../cards/EmailManagerCard";
 import SocialMediaManagerCard from "../cards/SocialMedia/SocialMediaManagerCard";
@@ -14,55 +17,77 @@ type Props = {
   userId?: string;
 };
 
-export default function ContactTab({ user, userId }: Props) {
+export default function ContactTab({
+  user,
+  userId,
+}: Props) {
   const { t } = useI18nNs(["users", "common"]);
-  const effectiveUserId = userId?.trim() || user.identity?.id?.trim() || "";
 
-  const tr = (key: string, fallback: string) => {
+  const effectiveUserId =
+    userId?.trim() ||
+    user.identity?.id?.trim() ||
+    "";
+
+  const tr = (
+    key: string,
+    fallback: string
+  ) => {
     const value = t(key);
-    return value === `[${key}]` ? fallback : value;
+
+    return value === `[${key}]`
+      ? fallback
+      : value;
   };
+
+  const hasValidUserId =
+    effectiveUserId.length > 0;
 
   return (
     <Stack spacing={3}>
-      {!effectiveUserId ? (
+      {!hasValidUserId && (
         <Alert severity="warning">
           {tr(
             "users:detail.errors.userIdRequired",
-            "Kullanici bilgileri yuklenemedigi icin iletisim yoneticileri acilamiyor."
+            "Kullanıcı bilgileri yüklenemediği için iletişim yöneticileri açılamıyor."
           )}
         </Alert>
-      ) : null}
+      )}
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, sm: 6 }}>
-          {effectiveUserId ? (
-            <PhoneManagerCard_ultimate userId={effectiveUserId} />
-          ) : null}
+          {hasValidUserId && (
+            <PhoneManagerCard_ultimate
+              userId={effectiveUserId}
+            />
+          )}
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <EmailManagerCard user={user} />
+          <EmailManagerCard
+            user={user}
+          />
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          {effectiveUserId ? (
-            <AddressManagerCard userId={effectiveUserId} />
-          ) : null}
+          {hasValidUserId && (
+            <AddressManagerCard
+              userId={effectiveUserId}
+            />
+          )}
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          {effectiveUserId ? (
+          {hasValidUserId && (
             <SocialMediaManagerCard
               ownerType="User"
               ownerId={effectiveUserId}
               title={tr(
                 "users:detail.cards.socialMediaAccounts",
-                "Sosyal medya hesaplari"
+                "Sosyal medya hesapları"
               )}
               canEdit
             />
-          ) : null}
+          )}
         </Grid>
       </Grid>
     </Stack>

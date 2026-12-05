@@ -6,16 +6,18 @@ import { useCallback, useState } from "react";
 import { useI18nNs } from "@/app/context/i18nContext";
 
 import {
+  createApplicationDocument,
   createManagementApplication,
-  uploadManagementApplicationDocument,
+  getUploadedFileDocumentId,
+  uploadFileDocument,
 } from "../services/managementApplication.service";
 import { createManagementApplicationAddress } from "../services/managementApplicationAddress.service";
 
 import type {
-  ManagedPropertyApplicationDetailDto,
+  ManagementApplicationDetailDto,
   ManagementApplicationFormState,
   UploadedFileItem,
-} from "../types/managementApplication.types";
+} from "../types/ManagementApplication.types";
 
 import { mapManagementApplicationFormToCreateDto } from "../utils/managementApplication.mapper";
 
@@ -35,7 +37,7 @@ const DOCUMENT_TYPE_MAP: Record<string, number> = {
 export type ManagementApplicationSubmitResult = {
   ok?: boolean;
   message: string;
-  data: ManagedPropertyApplicationDetailDto | null;
+  data: ManagementApplicationDetailDto | null;
   code?: string | null;
   existingApplicationId?: string | null;
   uploadedDocumentCount?: number;
@@ -57,7 +59,7 @@ type LocalizedResponse = {
 
 function isApplicationDetail(
   value: unknown,
-): value is ManagedPropertyApplicationDetailDto {
+): value is ManagementApplicationDetailDto {
   if (!value || typeof value !== "object") return false;
 
   return (
@@ -100,7 +102,7 @@ export function useManagementApplicationCreate() {
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
 
   const [createdApplication, setCreatedApplication] =
-    useState<ManagedPropertyApplicationDetailDto | null>(null);
+    useState<ManagementApplicationDetailDto | null>(null);
 
   const [existingApplicationId, setExistingApplicationId] =
     useState<string | null>(null);
@@ -235,39 +237,108 @@ export function useManagementApplicationCreate() {
         let uploadedDocumentCount = 0;
         let failedDocumentCount = 0;
 
+        // =====================================================
+        // Başvuru belgelerini yükle
+        //
+        // Akış:
+        //
+        // 1. FileDocument oluştur
+        // 2. FileDocumentId al
+        // 3. ApplicationDocument oluştur
+        // 4. Sayaçları güncelle
+        //
+        // =====================================================
+
         for (const [index, item] of uploadedFiles.entries()) {
+          const documentType =
+            DOCUMENT_TYPE_MAP[item.kind] ?? 0;
+
+          const sortOrder =
+            getDocumentSortOrder(
+              item,
+              index,
+            );
+
+          // =====================================================
+          // 1. Dosyayı merkezi dosya sistemine yükle
+          // =====================================================
+
           const uploadResponse =
-            await uploadManagementApplicationDocument({
+            await uploadFileDocument({
               applicationId: createdData.id,
-              documentType:
-                DOCUMENT_TYPE_MAP[item.kind] ?? 0,
+              documentType,
               file: item.file,
               isRequired: true,
               isSensitive: false,
-              sortOrder: getDocumentSortOrder(
-                item,
-                index,
-              ),
+              sortOrder,
             });
 
-          if (uploadResponse.ok) {
+          const fileDocumentId =
+            getUploadedFileDocumentId(uploadResponse);
+
+          console.log("[managementApplicationCreate][documentUpload]", {
+            uploadResponse,
+            uploadResponseData: uploadResponse.data,
+            fileDocumentId,
+          });
+
+          if (
+            !uploadResponse.ok ||
+            !fileDocumentId
+          ) {
+            failedDocumentCount += 1;
+            continue;
+          }
+
+          // =====================================================
+          // 2. FileDocument ile başvuru ilişkisini oluştur
+          // =====================================================
+          const relationResponse =
+            await createApplicationDocument({
+              applicationId: createdData.id,
+              fileDocumentId,
+              documentType,
+              isRequired: true,
+              isSensitive: false,
+              sortOrder,
+            });
+
+          console.log(
+            "[managementApplicationCreate][relationResponse]",
+            {
+              fileName: item.file.name,
+              fileDocumentId,
+              relationResponse,
+            },
+          );
+
+          if (relationResponse.ok) {
             uploadedDocumentCount += 1;
           } else {
             failedDocumentCount += 1;
           }
         }
-
-        const message =
-          failedDocumentCount > 0
-            ? t(
-                `${NS}.submit.successWithDocumentWarnings`,
-              )
-            : resolveMessage(
-                response,
-                t(
-                  `${NS}.submit.success`,
-                ),
-              );
+         // =====================================================
+          // 2. FileDocument ile başvuru ilişkisini oluşturuldu ktan sonra sayaçları güncelle
+          // =====================================================
+        console.log(
+          "[managementApplicationCreate][finalCounters]",
+          {
+            uploadedDocumentCount,
+            failedDocumentCount,
+            totalFiles: uploadedFiles.length,
+          },
+        );
+        const message = failedDocumentCount > 0
+          ? t(
+            `${NS}.submit.successWithDocumentWarnings`,
+          )
+          : resolveMessage(
+            response,
+            t(
+              `${NS}.submit.success`,
+            ),
+          );
 
         setSubmitMessage(message);
 

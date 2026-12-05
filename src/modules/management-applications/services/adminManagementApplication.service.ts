@@ -4,12 +4,12 @@ import type {
   AdminManagementApplicationDetailDto,
 } from "../types/adminManagementApplication.types";
 
-import type { ApiResponse } from "../types/managementApplication.types";
+import type { ApiResponse } from "../types/ManagementApplication.types";
 
 import {
   formatAdminDocumentFileSize,
   normalizeAdminApplicationDocumentStatus,
-  normalizeAdminApplicationStatus,
+  normalizeAdminApplicationStatus,  
   normalizeAdminCheckStatus,
   normalizeAdminDocumentTypeLabel,
   normalizeAdminRiskLevel,
@@ -192,10 +192,21 @@ function normalizeRepresentationTypeLabel(
       return "-";
   }
 }
-
+//********************************* */
 function mapAdminDetailDto(
   data: AdminManagementApplicationDetailDto,
 ): AdminManagementApplicationDetail {
+
+  console.log(
+  "[mapAdminDetailDto][raw.documents]",
+  data.documents,
+);
+
+console.log(
+  "[mapAdminDetailDto][raw.documents.length]",
+  data.documents?.length,
+);
+
   const applicant = data.applicant;
   const property = data.property;
   const authority = data.authority;
@@ -210,6 +221,36 @@ function mapAdminDetailDto(
   const reviewedByUserId = review?.reviewedByUserId ?? null;
   const reviewedAtUtc = review?.reviewedAtUtc ?? data.reviewedAtUtc ?? null;
 
+  const mappedDocuments =
+  Array.isArray(data.documents)
+    ? data.documents.map((document) => ({
+        id: document.id,
+        fileDocumentId: document.fileDocumentId,
+        documentType: normalizeAdminDocumentTypeLabel(document.documentType),
+        fileName: normalizeText(document.fileName),
+        contentType: document.contentType || null,
+        fileSize: formatAdminDocumentFileSize(document.fileSize),
+        uploadedAt: formatAdminDateTime(document.uploadedAtUtc),
+        uploadedAtUtc: document.uploadedAtUtc,
+        status: normalizeAdminApplicationDocumentStatus(document.status),
+        adminNote: document.reviewNote || undefined,
+        isRequired: Boolean(document.isRequired),
+        isSensitive: Boolean(document.isSensitive),
+        isEncrypted: Boolean(document.isEncrypted),
+        isPublic: Boolean(document.isPublic),
+        sortOrder: normalizeNumber(document.sortOrder),
+      }))
+    : [];
+
+console.log(
+  "[mapAdminDetailDto][mapped.documents]",
+  mappedDocuments,
+);
+
+console.log(
+  "[mapAdminDetailDto][mapped.documents.length]",
+  mappedDocuments.length,
+);
   return {
     applicationId: data.id,
     applicationNumber: data.applicationNumber || data.id,
@@ -330,6 +371,7 @@ authority: {
   };
 }
 
+//*********************************  */
 async function getAdminManagementApplicationDetailFromUrl(
   url: string,
 ): Promise<ApiResponse<AdminManagementApplicationDetail | null>> {
@@ -344,6 +386,26 @@ async function getAdminManagementApplicationDetailFromUrl(
     const json = await parseAdminJsonSafe<AdminManagementApplicationDetailDto>(
       res,
     );
+
+    console.log(
+  "[getDetail][json]",
+  json,
+);
+
+console.log(
+  "[getDetail][json.data]",
+  json?.data,
+);
+
+console.log(
+  "[getDetail][json.data.documents]",
+  json?.data?.documents,
+);
+
+console.log(
+  "[getDetail][json.data.documents.length]",
+  json?.data?.documents?.length,
+);
 
     if (!res.ok) {
       return {
@@ -437,6 +499,7 @@ function formatAdminDate(value: unknown): string {
   return date.toLocaleDateString();
 }
 
+
 export async function downloadAdminApplicationDocument(
   documentId: string,
 ): Promise<ApiResponse<null>> {
@@ -475,5 +538,56 @@ export async function downloadAdminApplicationDocument(
     );
 
     return buildAdminErrorResult<null>(DOWNLOAD_UNEXPECTED_ERROR_KEY, null);
+  }
+}
+
+//*********************************  */
+
+//src/modules/management-applications/services/adminManagementApplication.service.ts
+export async function downloadGlobalAdminApplicationDocument(
+  documentId: string,
+): Promise<ApiResponse<null>> {
+  try {
+    const res = await fetch(
+      `/api/v1.0/superadmin/property-management/applications/documents/${documentId}/download`,
+      {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: jsonHeaders({ Accept: "*/*" }),
+      },
+    );
+
+    if (!res.ok) {
+      const json = await parseAdminJsonSafe<null>(res);
+
+      return normalizeAdminErrorResponse(
+        json,
+        DOWNLOAD_ERROR_KEY,
+        null,
+      );
+    }
+
+    const blob = await res.blob();
+    const fileName = resolveDownloadFileName(res);
+
+    triggerBrowserDownload(blob, fileName);
+
+    return {
+      ok: true,
+      message: null,
+      userMessage: null,
+      data: null,
+    };
+  } catch (error) {
+    console.error(
+      "[adminManagementApplication.service][downloadGlobalDocument] failed",
+      error,
+    );
+
+    return buildAdminErrorResult<null>(
+      DOWNLOAD_UNEXPECTED_ERROR_KEY,
+      null,
+    );
   }
 }

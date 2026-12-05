@@ -285,19 +285,21 @@ export default function UsersTable({ locale }: Props) {
   const filteredUsers = useMemo(() => {
     return safeUsers.filter((user) => {
       if (statusFilter === "all") return true;
-      if (statusFilter === "active") return Boolean(user.isActive);
-      return !user.isActive;
+      if (statusFilter === "active")
+  return !user.isSuspended;
+
+return user.isSuspended;
     });
   }, [safeUsers, statusFilter]);
 
   const metrics = useMemo(() => {
     const totalOnPage = safeUsers.length;
     const visible = filteredUsers.length;
-    const active = safeUsers.filter((user) => Boolean(user.isActive)).length;
+    const active = safeUsers.filter(
+  (user) => !user.isSuspended
+).length;
     const passive = totalOnPage - active;
-    const withRoles = safeUsers.filter(
-      (user) => Array.isArray(user.roles) && user.roles.length > 0
-    ).length;
+    const withRoles = 0;
 
     return {
       totalOnPage,

@@ -26,7 +26,7 @@ import { documentCatalog } from "./constants";
 import type {
   DocumentRequirement,
   RequiredDocumentKind,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type CompactDocumentUploaderProps = {
   requirements: DocumentRequirement[];

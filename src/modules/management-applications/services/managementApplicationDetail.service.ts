@@ -1,5 +1,5 @@
 //src/modules/management-applications/services/managementApplicationDetail.service.ts
-import type { ApiResponse } from "../types/managementApplication.types";
+import type { ApiResponse } from "../types/ManagementApplication.types";
 
 import type {
   ManagementApplicationDetail,

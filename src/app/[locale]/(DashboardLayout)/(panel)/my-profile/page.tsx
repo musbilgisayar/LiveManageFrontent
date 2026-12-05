@@ -1,5 +1,5 @@
 //src/app/[locale]/(DashboardLayout)/(panel)/my-profile/page.tsx
-import UserDetailView from "@/modules/users/pages/UserDetailView";
+import MyProfileView from "@/modules/profile/views/MyProfileView";
 
 type Props = {
   params: Promise<{
@@ -10,5 +10,5 @@ type Props = {
 export default async function Page({ params }: Props) {
   const { locale } = await params;
 
-  return <UserDetailView locale={locale} mode="self" />;
+  return <MyProfileView locale={locale} mode="self" />;
 }

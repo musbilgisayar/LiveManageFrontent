@@ -21,8 +21,7 @@ import {
 import { useParams } from "next/navigation";
 import { useI18nNs } from "@/app/context/i18nContext";
 import AddressCard from "@/modules/users/components/detail/cards/AddressManagerCard"; // ✅ yeni bileşen
-import ContactManagerCard from "@/modules/users/components/detail/cards/ContactManagerCard"; // ✅ yeni bileşen
-import SocialMediaManagerCard from "@/modules/users/components/detail/cards/SocialMediaManagerCard"; // ✅ yeni bileşen
+ 
 // 🧩 Basit fetch helper
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {

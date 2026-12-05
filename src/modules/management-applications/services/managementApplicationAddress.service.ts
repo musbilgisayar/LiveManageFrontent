@@ -1,5 +1,5 @@
 // src/modules/management-applications/services/managementApplicationAddress.service.ts
-import type { ManagementApplicationAddressForm } from "../types/managementApplication.types";
+import type { ManagementApplicationAddressForm } from "../types/ManagementApplication.types";
 
 type ApiResponse<T> = {
   ok?: boolean;

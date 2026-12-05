@@ -166,7 +166,7 @@ export default function UserAccountDetailCard({
         return;
       }
 
-      const json: any = await patchWebFetcher("/api/v1.0/account/me", patch);
+      const json: any = await patchWebFetcher("/api/v1.0/UserProfile/me", patch);
 
       const msg =
         json?.userMessage ||

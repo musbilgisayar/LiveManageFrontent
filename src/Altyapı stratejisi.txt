@@ -1,0 +1,414 @@
+LiveManage Workflow Modülü Mimarisi
+Geliştirme Raporu ve Gelecek Modüller İçin Mimari Kararları
+
+Versiyon: V1 (Production Ready Foundation)
+
+Amaç
+
+Bu modülün amacı yalnızca ManagedPropertyApplication sürecini yönetmek değildir.
+
+Asıl amaç;
+
+LiveManage içerisinde kullanıcıdan;
+
+belge istenmesi,
+bilgi istenmesi,
+alan güncellenmesi,
+onay alınması,
+eksik bilgi tamamlatılması
+
+gereken tüm iş süreçlerinin tek bir ortak altyapı üzerinden yönetilmesini sağlamaktır.
+
+Bu nedenle Workflow modülü bir Property modülü değildir.
+
+Workflow modülü platformun ortak iş akışı (Workflow Engine) katmanıdır.
+
+Temel Mimari Karar
+
+Workflow modülü aşağıdaki modülleri tanımaz.
+
+ManagedProperty
+Organization
+UserVerification
+UserDocument
+EmergencyAccess
+UserRelationship
+Subscription
+Compliance
+
+Workflow yalnızca aşağıdaki kavramları bilir.
+
+WorkflowResourceType
+
+WorkflowActionRequest
+
+WorkflowAction
+
+ResourceId
+
+Bu sayede Workflow tamamen Generic kalmaktadır.
+
+Workflow'un Sorumlulukları
+
+Workflow Engine;
+
+✔ Workflow oluşturur.
+
+✔ Workflow Action oluşturur.
+
+✔ Workflow durumunu yönetir.
+
+✔ Action tamamlanmasını takip eder.
+
+✔ Action iptalini yönetir.
+
+✔ Audit kaydı üretir.
+
+✔ Validation yapar.
+
+Workflow Engine;
+
+❌ Başvuru onaylamaz.
+
+❌ Başvuru reddetmez.
+
+❌ Property oluşturmaz.
+
+❌ Organization oluşturmaz.
+
+❌ Yetki vermez.
+
+❌ Notification göndermez.
+
+❌ Timeline oluşturmaz.
+
+Bunlar ilgili modüllerin sorumluluğudur.
+
+Transaction Kararı (Önemli Mimari Karar)
+
+İlk geliştirmelerde WorkflowEngine kendi içerisinde
+
+SaveChanges()
+
+çağırıyordu.
+
+Bu yapı terk edilmiştir.
+
+Yeni mimari karar:
+
+WorkflowEngine
+
+↓
+
+Repository
+
+↓
+
+return
+
+Commit işlemi
+
+Application Service
+
+tarafından yapılacaktır.
+
+Örneğin;
+
+Workflow oluştur
+
+↓
+
+Property Status güncelle
+
+↓
+
+Timeline oluştur
+
+↓
+
+Notification gönder
+
+↓
+
+Cache temizle
+
+↓
+
+SaveChanges()
+
+Tek transaction içerisinde gerçekleşecektir.
+
+Bu sayede ileride oluşabilecek veri tutarsızlıkları engellenmiştir.
+
+Bu karar tüm yeni modüllerde korunacaktır.
+
+Workflow Engine'in Tek Kuralı
+
+Workflow Engine hiçbir zaman
+
+SaveChanges()
+
+çağırmaz.
+
+Workflow Engine;
+
+Entity oluşturur veya günceller.
+
+Commit işlemini yapan katman hiçbir zaman Workflow Engine değildir.
+
+Workflow'un Generic Yapısı
+
+Workflow;
+
+şunu bilmez.
+
+Kimlik Belgesi
+
+veya
+
+Telefon
+
+veya
+
+Vergi Numarası
+
+Workflow yalnızca şunu bilir.
+
+ActionType
+
+TargetField
+
+Örneğin;
+
+ActionType
+
+UpdateField
+
+TargetField
+
+PhoneNumber
+
+veya
+
+UploadDocument
+
+IdentityDocument
+
+veya
+
+UpdateField
+
+TaxNumber
+
+Workflow bu alanları yorumlamaz.
+
+Sadece saklar.
+
+Bu alanların ne anlama geldiğini ilgili modül bilir.
+
+Bu sayede Workflow modülü tüm platform tarafından yeniden kullanılabilir.
+
+WorkflowResourceType
+
+Workflow'un hangi modülde çalışacağını belirleyen tek bilgi budur.
+
+Örnek;
+
+ManagedPropertyApplication
+OrganizationApplication
+UserVerification
+EmergencyAccess
+UserDocument
+
+Yeni modül eklendiğinde yalnızca enum genişletilecektir.
+
+Workflow Engine değiştirilmeyecektir.
+
+TargetField Kararı
+
+WorkflowAction içerisine eklenen
+
+TargetField
+
+alanı sistemin Generic olmasını sağlayan en önemli tasarım kararlarından biridir.
+
+Örnek;
+
+PhoneNumber
+Address
+IdentityNumber
+TradeRegistryDocument
+TaxNumber
+AuthorityDocument
+
+Workflow bunların hiçbirini tanımaz.
+
+Sadece saklar.
+
+UI Mimarisi
+
+Workflow UI'yi de yönetmez.
+
+Workflow yalnızca şunu döndürür.
+
+WorkflowActionRequest
+
+↓
+
+WorkflowAction Listesi
+
+UI;
+
+hangi alanı açacağına,
+
+hangi bileşeni göstereceğine,
+
+hangi ekranı oluşturacağına
+
+kendisi karar verir.
+
+Bu nedenle Workflow ile Frontend birbirine bağımlı değildir.
+
+Property Modülü Nasıl Kullanıyor?
+
+Property modülü artık yalnızca şunu söylemektedir.
+
+Bu başvuru için;
+
+Telefon güncellensin.
+
+Kimlik yüklensin.
+
+Adres düzeltilsin.
+
+Gerisini Workflow Engine yapmaktadır.
+
+Başka Modüllerde Nasıl Kullanılacak?
+
+Örneğin Organization modülü.
+
+Organization
+
+↓
+
+Workflow oluştur
+
+↓
+
+TargetField
+
+TradeRegistryDocument
+
+Hiçbir Workflow kodu yeniden yazılmayacaktır.
+
+User Verification
+
+IdentityDocument
+
+Workflow kullanılacaktır.
+
+Emergency Access
+
+MedicalReport
+
+Workflow kullanılacaktır.
+
+User Profile
+
+PhoneNumber
+
+Address
+
+Workflow kullanılacaktır.
+
+Kod Tekrarı Yapılmayacaktır
+
+Yeni bir modülde;
+
+RequestDocument()
+
+RequestPhone()
+
+RequestAddress()
+
+RequestIdentity()
+
+RequestTaxNumber()
+
+gibi yeni servisler yazılmayacaktır.
+
+Bunun yerine mevcut Workflow Engine kullanılacaktır.
+
+Tek yapılacak işlem;
+
+CreateWorkflowActionRequestBusinessRequest
+
+oluşturup
+
+WorkflowEngine.CreateActionRequestAsync()
+
+çağırmaktır.
+
+Yeni Modül Geliştirilirken Hatırlanacak Kural
+
+Bir modülde aşağıdaki cümle kuruluyorsa;
+
+"Kullanıcıdan bir bilgi veya belge istemem gerekiyor."
+
+Yeni bir servis yazılmayacaktır.
+
+İlk kontrol edilecek yer:
+
+WorkflowEngine
+
+olacaktır.
+
+Eğer mevcut WorkflowActionType ve TargetField yeterliyse,
+
+Workflow yeniden yazılmaz.
+
+Mevcut altyapı kullanılır.
+
+Yalnızca ilgili modül Workflow'a entegre edilir.
+
+Gelecek Geliştirmeler (Roadmap)
+
+Workflow altyapısı üzerine ilerleyen sürümlerde aşağıdaki yetenekler eklenecektir:
+
+Çok adımlı (Multi-Step) Workflow
+Paralel Workflow
+Sıralı Workflow
+Due Date desteği
+SLA yönetimi
+Otomatik hatırlatma
+Timeout yönetimi
+Workflow versiyonlama
+Event tabanlı Workflow
+Timeline Publisher
+Notification Publisher
+Email / SMS / Push Notification entegrasyonu
+Domain Event / Integration Event desteği
+Workflow Analytics
+Workflow Dashboard
+Workflow History
+
+Bu geliştirmeler mevcut mimariyi değiştirmeyecek, yalnızca mevcut Generic Workflow Engine üzerine yeni yetenekler ekleyecektir.
+
+Sonuç
+
+Bu çalışma ile LiveManage içerisinde tekrar kullanılabilir, modüllerden bağımsız, generic ve sürdürülebilir bir Workflow altyapısı oluşturulmuştur.
+
+Artık yeni bir modülde kullanıcıdan bilgi, belge veya güncelleme talep edilmesi gerektiğinde yeni bir workflow sistemi geliştirilmeyecek, mevcut Workflow Engine kullanılacaktır.
+
+Bu yaklaşımın temel kazanımları:
+
+✅ Kod tekrarını önler.
+✅ Tüm modüllerde aynı iş akışı standardını sağlar.
+✅ Bakım maliyetini düşürür.
+✅ Yeni modüllerin geliştirme süresini kısaltır.
+✅ Modüller arası bağımlılığı azaltır.
+✅ Transaction yönetimini Application Service seviyesinde merkezileştirir.
+✅ LiveManage platformunda uzun yıllar genişletilebilecek ortak bir Workflow altyapısı oluşturur.
+
+Mimari Kural (Değiştirilmeyecek Prensip):
+Workflow Engine bir modül değildir; LiveManage platformunun ortak iş akışı altyapısıdır. Yeni geliştirilecek hiçbir modül kendi belge talep veya eksik bilgi yönetim mekanizmasını yazmamalı, mevcut Workflow Engine'i kullanmalıdır. Bu prensip korunarak platform genelinde tutarlı, yeniden kullanılabilir ve bakım maliyeti düşük bir mimari sürdürülecektir.

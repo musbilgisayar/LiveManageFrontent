@@ -1,4 +1,4 @@
-﻿//src
+﻿//src/modules/management-applications/components/create/SummaryPanel.tsx
 "use client";
 
 import { alpha, Box, Typography, useTheme } from "@mui/material";

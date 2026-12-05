@@ -37,7 +37,7 @@ import useManagementApplicationList from "../hooks/useManagementApplicationList"
 import type {
   ManagedPropertyApplicationListItemDto,
   ManagedPropertyApplicationStatus,
-} from "../types/managementApplication.types";
+} from "../types/ManagementApplication.types";
 
 const NS = "management-applications:myList";
 

@@ -1,4 +1,3 @@
-//src
 "use client";
 
 import React, { useState } from "react";
@@ -25,27 +24,34 @@ import { useI18nNs } from "@/app/context/i18nContext";
 
 import SectionCard from "./shared/SectionCard";
 
-import { downloadAdminApplicationDocument } from "../../services/adminManagementApplication.service";
-
 import type {
-  AdminApplicationDocument,
-  AdminApplicationDocumentStatus,
-} from "../../types/adminManagementApplication.types";
+  ManagementApplicationDocumentDto,
+} from "../../types/ManagementApplication.types";
 
 type DocumentsCardProps = {
-  documents: AdminApplicationDocument[];
+  documents: ManagementApplicationDocumentDto[];
+  isSuperAdmin?: boolean;
 };
 
 export default function DocumentsCard({
   documents,
 }: DocumentsCardProps) {
-  const { t } = useI18nNs("management-applications");
+  const { t } =
+    useI18nNs(
+      "management-applications"
+    );
 
   return (
     <SectionCard
-      title={t("admin.detail.documents.title")}
-      description={t("admin.detail.documents.description")}
-      icon={<IconFileDescription size={19} />}
+      title={t(
+        "admin.detail.documents.title"
+      )}
+      description={t(
+        "admin.detail.documents.description"
+      )}
+      icon={
+        <IconFileDescription size={19} />
+      }
     >
       <Stack spacing={0}>
         {documents.length === 0 ? (
@@ -53,18 +59,28 @@ export default function DocumentsCard({
             variant="body2"
             color="text.secondary"
           >
-            {t("admin.detail.documents.empty")}
+            {t(
+              "admin.detail.documents.empty"
+            )}
           </Typography>
         ) : (
-          documents.map((doc, index) => (
-            <React.Fragment key={doc.id}>
-              <DocumentRow doc={doc} />
+          documents.map(
+            (doc, index) => (
+              <React.Fragment
+                key={doc.id}
+              >
+                <DocumentRow
+                  doc={doc}
+                />
 
-              {index !== documents.length - 1 && (
-                <Divider />
-              )}
-            </React.Fragment>
-          ))
+                {index !==
+                  documents.length -
+                    1 && (
+                  <Divider />
+                )}
+              </React.Fragment>
+            )
+          )
         )}
       </Stack>
     </SectionCard>
@@ -74,38 +90,34 @@ export default function DocumentsCard({
 function DocumentRow({
   doc,
 }: {
-  doc: AdminApplicationDocument;
+  doc: ManagementApplicationDocumentDto;
 }) {
-  const theme = useTheme<Theme>();
-
-  const { t } = useI18nNs(
-    "management-applications"
-  );
+  const theme =
+    useTheme<Theme>();
 
   const [isDownloading, setIsDownloading] =
     useState(false);
 
-  const color = getDocumentColor(
-    theme,
-    doc.status
-  );
+  const color =
+    getDocumentColor(
+      theme,
+      doc.status
+    );
 
-  const handleDownload = async () => {
-    if (!doc.id || isDownloading) {
+const handleDownload =
+  async () => {
+    if (
+      !doc.fileDocumentId ||
+      isDownloading
+    ) {
       return;
     }
 
-    setIsDownloading(true);
-
-    try {
-      await downloadAdminApplicationDocument(
-        doc.id
-      );
-    } finally {
-      setIsDownloading(false);
-    }
+    window.open(
+      `/api/v1.0/files/${doc.fileDocumentId}/download`,
+      "_blank"
+    );
   };
-
   return (
     <Box
       sx={{
@@ -138,12 +150,16 @@ function DocumentRow({
               height: 38,
               borderRadius: 2,
               display: "grid",
-              placeItems: "center",
+              placeItems:
+                "center",
               flexShrink: 0,
 
               color: color,
 
-              bgcolor: alpha(color, 0.08),
+              bgcolor: alpha(
+                color,
+                0.08
+              ),
 
               border: `1px solid ${alpha(
                 color,
@@ -151,10 +167,16 @@ function DocumentRow({
               )}`,
             }}
           >
-            <IconFileDescription size={18} />
+            <IconFileDescription
+              size={18}
+            />
           </Box>
 
-          <Box sx={{ minWidth: 0 }}>
+          <Box
+            sx={{
+              minWidth: 0,
+            }}
+          >
             <Typography
               sx={{
                 fontWeight: 800,
@@ -162,7 +184,9 @@ function DocumentRow({
                 lineHeight: 1.35,
               }}
             >
-              {doc.documentType}
+              {
+                doc.documentType
+              }
             </Typography>
 
             <Typography
@@ -170,11 +194,13 @@ function DocumentRow({
               color="text.secondary"
               sx={{
                 mt: 0.35,
-                overflowWrap: "anywhere",
+                overflowWrap:
+                  "anywhere",
                 lineHeight: 1.55,
               }}
             >
-              {doc.fileName}
+              {doc.fileName ??
+                "-"}
             </Typography>
 
             <Stack
@@ -182,13 +208,18 @@ function DocumentRow({
               spacing={1}
               flexWrap="wrap"
               useFlexGap
-              sx={{ mt: 0.85 }}
+              sx={{
+                mt: 0.85,
+              }}
             >
               <Typography
                 variant="caption"
                 color="text.secondary"
               >
-                {doc.fileSize}
+                {
+                  doc.fileSize
+                }{" "}
+                byte
               </Typography>
 
               <Typography
@@ -202,20 +233,26 @@ function DocumentRow({
                 variant="caption"
                 color="text.secondary"
               >
-                {doc.uploadedAt}
+                {
+                  doc.createdAt
+                }
               </Typography>
             </Stack>
 
-            {doc.adminNote && (
+            {doc.reviewNote && (
               <Typography
                 variant="body2"
                 sx={{
                   mt: 0.9,
-                  color: "warning.main",
-                  lineHeight: 1.55,
+                  color:
+                    "warning.main",
+                  lineHeight:
+                    1.55,
                 }}
               >
-                {doc.adminNote}
+                {
+                  doc.reviewNote
+                }
               </Typography>
             )}
           </Box>
@@ -229,16 +266,20 @@ function DocumentRow({
         >
           <Chip
             size="small"
-            label={t(
-              `admin.detail.documents.status.${doc.status}`
-            )}
+            label={
+              doc.status
+            }
             sx={{
               fontWeight: 700,
               borderRadius: 999,
 
               color: color,
 
-              bgcolor: alpha(color, 0.08),
+              bgcolor:
+                alpha(
+                  color,
+                  0.08
+                ),
 
               border: `1px solid ${alpha(
                 color,
@@ -251,24 +292,27 @@ function DocumentRow({
             size="small"
             variant="outlined"
             startIcon={
-              <IconDownload size={16} />
+              <IconDownload
+                size={16}
+              />
             }
-            disabled={isDownloading}
-            onClick={handleDownload}
+            disabled={
+              isDownloading
+            }
+            onClick={
+              handleDownload
+            }
             sx={{
               borderRadius: 2,
-              textTransform: "none",
+              textTransform:
+                "none",
               fontWeight: 700,
               minWidth: 112,
             }}
           >
             {isDownloading
-              ? t(
-                  "admin.detail.documents.download.loading"
-                )
-              : t(
-                  "admin.detail.documents.download.button"
-                )}
+              ? "İndiriliyor..."
+              : "İndir"}
           </Button>
         </Stack>
       </Stack>
@@ -278,15 +322,25 @@ function DocumentRow({
 
 function getDocumentColor(
   theme: Theme,
-  status: AdminApplicationDocumentStatus
+  status: unknown
 ) {
-  if (status === "valid") {
-    return theme.palette.success.main;
-  }
+  const normalizedStatus =
+    String(status ?? "")
+      .toLowerCase()
+      .trim();
 
-  if (status === "needs_revision") {
-    return theme.palette.warning.main;
-  }
+  switch (normalizedStatus) {
 
-  return theme.palette.error.main;
+    case "approved":
+      return theme.palette.success.main;
+
+    case "pending":
+      return theme.palette.warning.main;
+
+    case "rejected":
+      return theme.palette.error.main;
+
+    default:
+      return theme.palette.info.main;
+  }
 }

@@ -1,11 +1,12 @@
-//src/modules/users/hooks/useSuperAdminUsers.ts
 "use client";
 
 import useSWR from "swr";
 import { getSuperAdminUsers } from "../services/superAdminUsers.service";
 import { UserListQueryParams } from "../types/user.filters.types";
 
-export function useSuperAdminUsers(params: UserListQueryParams) {
+export function useSuperAdminUsers(
+  params: UserListQueryParams
+) {
   const key = [
     "superadmin-users",
     params.pageNumber ?? 1,
@@ -13,7 +14,12 @@ export function useSuperAdminUsers(params: UserListQueryParams) {
     params.search ?? "",
   ];
 
-  const { data, error, isLoading, mutate } = useSWR(
+  const {
+    data,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR(
     key,
     () => getSuperAdminUsers(params),
     {
@@ -24,12 +30,13 @@ export function useSuperAdminUsers(params: UserListQueryParams) {
 
   return {
     users: data?.items ?? [],
+
     pagination: {
-      pageNumber: data?.pageNumber ?? 1,
+      page: data?.page ?? 1,
       pageSize: data?.pageSize ?? params.pageSize ?? 10,
       totalCount: data?.totalCount ?? 0,
-      totalPages: data?.totalPages ?? 0,
     },
+
     isLoading,
     error,
     mutate,

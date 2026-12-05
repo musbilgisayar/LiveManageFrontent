@@ -1,5 +1,5 @@
 //src/app/[locale]/(DashboardLayout)/(panel)/superadmin/users/page.tsx
-import UsersListView from "@/modules/users/pages/UsersListView";
+import UsersListView from "@/modules/users/views/UsersListView";
 
 type PageProps = {
   params: Promise<{

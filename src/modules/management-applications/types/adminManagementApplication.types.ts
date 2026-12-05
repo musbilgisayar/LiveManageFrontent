@@ -108,29 +108,7 @@ export type AdminApplicationTimelineItem = {
   note?: string;
 };
 
-export type AdminManagementApplicationDetail = {
-  applicationId: string;
-  applicationNumber: string;
-  status: AdminApplicationStatus;
-  riskLevel: AdminApplicationRiskLevel;
-  createdAt: string;
-  updatedAt: string;
 
-  applicantType?: number | string | null;
-  identityNumberMasked?: string | null;
-  taxNumberMasked?: string | null;
-  mersisNumberMasked?: string | null;
-
-  applicant: AdminApplicationApplicant;
-  property: AdminApplicationProperty;
-  authority: AdminApplicationAuthority;
-  documents: AdminApplicationDocument[];
-  systemChecks: AdminApplicationSystemCheck[];
-  timeline: AdminApplicationTimelineItem[];
-
-  reviewNote?: string | null;
-  applicantNote?: string | null;
-};
 
 export type AdminApplicationApplicantDto = {
   userId: string;
@@ -249,38 +227,6 @@ export type AdminApplicationTimelineItemDto = {
   correlationId?: string | null;
 };
 
-export type AdminManagementApplicationDetailDto = {
-  id: string;
-  tenantId: string;
-  applicationNumber: string;
-
-  status: number;
-  riskLevel: "Low" | "Medium" | "High" | "Critical" | string;
-
-  submittedAtUtc: string;
-  reviewedAtUtc?: string | null;
-  updatedAt?: string | null;
-
-  applicantType?: number | string | null;
-  identityNumberMasked?: string | null;
-  taxNumberMasked?: string | null;
-  mersisNumberMasked?: string | null;
-
-  applicant: AdminApplicationApplicantDto;
-  property: AdminApplicationPropertyDto;
-  authority: AdminApplicationAuthorityDto;
-  review?: AdminApplicationReviewDto | null;
-
-  documents: AdminApplicationDocumentDto[];
-  systemChecks: AdminApplicationSystemCheckDto[];
-  timeline: AdminApplicationTimelineItemDto[];
-
-  reviewNote?: string | null;
-  applicantNote?: string | null;
-
-  autoCreateUnitsAfterApproval: boolean;
-  isActive: boolean;
-};
 
 export type AdminApplicationDecisionFormState = {
   decision: AdminApplicationDecision;
@@ -319,4 +265,61 @@ export type AdminManagementApplicationReviewSummary = {
   inReview: number;
   missing: number;
   critical: number;
+};
+
+export type AdminManagementApplicationDetail = {
+  applicationId: string;
+  applicationNumber: string;
+  status: AdminApplicationStatus;
+  riskLevel: AdminApplicationRiskLevel;
+  createdAt: string;
+  updatedAt: string;
+
+  applicantType?: number | string | null;
+  identityNumberMasked?: string | null;
+  taxNumberMasked?: string | null;
+  mersisNumberMasked?: string | null;
+
+  applicant: AdminApplicationApplicant;
+  property: AdminApplicationProperty;
+  authority: AdminApplicationAuthority;
+  documents: AdminApplicationDocument[];
+  systemChecks: AdminApplicationSystemCheck[];
+  timeline: AdminApplicationTimelineItem[];
+
+  reviewNote?: string | null;
+  applicantNote?: string | null;
+};
+
+export type AdminManagementApplicationDetailDto = {
+  id: string;
+  tenantId: string;
+  applicationNumber: string;
+
+  status: number;
+  riskLevel: "Low" | "Medium" | "High" | "Critical" | string;
+
+  submittedAtUtc: string;
+  reviewedAtUtc?: string | null;
+  updatedAt?: string | null;
+
+  applicantType?: number | string | null;
+  identityNumberMasked?: string | null;
+  taxNumberMasked?: string | null;
+  mersisNumberMasked?: string | null;
+
+  applicant: AdminApplicationApplicantDto;
+  property: AdminApplicationPropertyDto;
+  authority: AdminApplicationAuthorityDto;
+  review?: AdminApplicationReviewDto | null;
+
+  documents: AdminApplicationDocumentDto[];
+  systemChecks: AdminApplicationSystemCheckDto[];
+  timeline: AdminApplicationTimelineItemDto[];
+
+  reviewNote?: string | null;
+  applicantNote?: string | null;
+
+  autoCreateUnitsAfterApproval: boolean;
+  isActive: boolean;
 };

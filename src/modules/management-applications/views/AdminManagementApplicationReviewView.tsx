@@ -1,3 +1,4 @@
+//bu dosya
 // src/modules/management-applications/views/AdminManagementApplicationReviewView.tsx
 "use client";
 

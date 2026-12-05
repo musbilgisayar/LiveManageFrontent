@@ -27,10 +27,10 @@ import { useI18nNs } from "@/app/context/i18nContext";
 import type {
   ManagementApplicantType,
   ManagementApplicationFormState,
-  ManagementStructureType,
   RepresentationType,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
+import { PropertyType } from "../../types/ManagementApplication.types";
 import {
   representationOptions,
   structureOptions,
@@ -218,16 +218,16 @@ export default function BasicStep({
           bgcolor: "background.paper",
           background: `
             radial-gradient(circle at top right, ${alpha(
-              theme.palette.primary.main,
-              0.08,
-            )} 0%, transparent 36%),
+            theme.palette.primary.main,
+            0.08,
+          )} 0%, transparent 36%),
             linear-gradient(135deg, ${alpha(
-              theme.palette.background.paper,
-              0.98,
-            )}, ${alpha(
-              theme.palette.background.default,
-              0.58,
-            )})
+            theme.palette.background.paper,
+            0.98,
+          )}, ${alpha(
+            theme.palette.background.default,
+            0.58,
+          )})
           `,
           boxShadow: `0 22px 64px ${alpha(
             theme.palette.common.black,
@@ -347,19 +347,21 @@ export default function BasicStep({
           gap: 2,
         }}
       >
+
+        {/* Yapı Türü -> Backend PropertyType enum'u ile birebir çalışır */}
         <TextField
           select
           label={tr(KEYS.structureSelectLabel, "Yapı türü")}
-          value={form.structureType || ""}
+          value={form.propertyType ?? ""}
           onChange={(event) =>
             onPatch(
-              "structureType",
-              event.target.value as ManagementStructureType,
+              "propertyType",
+              Number(event.target.value) as PropertyType,
             )
           }
           fullWidth
-          error={!!errors.structureType}
-          helperText={errors.structureType}
+          error={!!errors.propertyType}
+          helperText={errors.propertyType}
           sx={fieldSx}
         >
           {structureOptions.map((item) => (
@@ -368,7 +370,7 @@ export default function BasicStep({
             </MenuItem>
           ))}
         </TextField>
-
+        
         <TextField
           select
           label={tr(KEYS.representationTitle, "Temsil şekli")}
@@ -392,7 +394,7 @@ export default function BasicStep({
         </TextField>
 
 
-        
+
       </Box>
 
       <TextField
@@ -514,14 +516,14 @@ export default function BasicStep({
           helperText={
             form.isAuthorityIndefinite
               ? tr(
-                  KEYS.authorityIndefiniteHint,
-                  "Seçilirse bitiş tarihi zorunlu kabul edilmez.",
-                )
+                KEYS.authorityIndefiniteHint,
+                "Seçilirse bitiş tarihi zorunlu kabul edilmez.",
+              )
               : errors.authorityEndDate ||
-                tr(
-                  KEYS.authorityEndDateHint,
-                  "Süreli yetki yoksa boş bırakın",
-                )
+              tr(
+                KEYS.authorityEndDateHint,
+                "Süreli yetki yoksa boş bırakın",
+              )
           }
           InputLabelProps={{ shrink: true }}
           sx={fieldSx}

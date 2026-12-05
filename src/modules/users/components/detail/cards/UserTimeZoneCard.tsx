@@ -111,7 +111,7 @@ export default function UserTimeZoneCard({
     setSaveOk(null);
 
     try {
-      const json: any = await patchWebFetcher("/api/v1.0/account/me", {
+      const json: any = await patchWebFetcher("/api/v1.0/UserProfile/me", {
         timeZone: nextTimeZone,
       });
 
@@ -124,7 +124,7 @@ export default function UserTimeZoneCard({
         );
       }
 
-      await mutate("/api/v1.0/account/me");
+      await mutate("/api/v1.0/UserProfile/me");
       await mutate("/api/v1.0/userprofile/me");
       onUpdated?.();
 

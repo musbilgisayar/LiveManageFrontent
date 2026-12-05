@@ -25,33 +25,38 @@ import { useI18nNs } from "@/app/context/i18nContext";
 
 import SectionCard from "./shared/SectionCard";
 
-import {
-  checkStatusLabelKey,
-} from "../../utils/adminManagementApplication.utils";
-
 import type {
-  AdminApplicationCheckStatus,
-  AdminApplicationSystemCheck,
-} from "../../types/adminManagementApplication.types";
+  ManagementApplicationSystemCheckDto,
+} from "../../types/ManagementApplication.types";
 
 type SystemChecksCardProps = {
-  checks: AdminApplicationSystemCheck[];
+  checks: ManagementApplicationSystemCheckDto[];
 };
 
 export default function SystemChecksCard({
   checks,
 }: SystemChecksCardProps) {
-  const { t } = useI18nNs("management-applications");
+  const { t } =
+    useI18nNs(
+      "management-applications"
+    );
 
-  const passedCount = checks.filter(
-    (x) => x.status === "passed",
-  ).length;
+  const passedCount =
+    checks.filter(
+      (x) => x.status === "passed"
+    ).length;
 
   return (
     <SectionCard
-      title={t("admin.detail.systemChecks.title")}
-      description={t("admin.detail.systemChecks.description")}
-      icon={<IconShieldCheck size={19} />}
+      title={t(
+        "admin.detail.systemChecks.title"
+      )}
+      description={t(
+        "admin.detail.systemChecks.description"
+      )}
+      icon={
+        <IconShieldCheck size={19} />
+      }
     >
       <Stack spacing={1.25}>
         <Box>
@@ -62,8 +67,11 @@ export default function SystemChecksCard({
               color: "text.primary",
             }}
           >
-            {passedCount}/{checks.length}{" "}
-            {t("admin.detail.systemChecks.completed")}
+            {passedCount}/
+            {checks.length}{" "}
+            {t(
+              "admin.detail.systemChecks.completed"
+            )}
           </Typography>
 
           <Typography
@@ -71,25 +79,41 @@ export default function SystemChecksCard({
             color="text.secondary"
             sx={{ mt: 0.35 }}
           >
-            {t("admin.detail.systemChecks.summaryTitle")}
+            {t(
+              "admin.detail.systemChecks.summaryTitle"
+            )}
           </Typography>
         </Box>
 
         <Divider />
 
         {checks.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            {t("admin.detail.systemChecks.empty")}
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            {t(
+              "admin.detail.systemChecks.empty"
+            )}
           </Typography>
         ) : (
           <Stack spacing={0}>
-            {checks.map((check, index) => (
-              <React.Fragment key={check.id}>
-                <SystemCheckRow check={check} />
+            {checks.map(
+              (check, index) => (
+                <React.Fragment
+                  key={check.code}
+                >
+                  <SystemCheckRow
+                    check={check}
+                  />
 
-                {index !== checks.length - 1 ? <Divider /> : null}
-              </React.Fragment>
-            ))}
+                  {index !==
+                  checks.length - 1 ? (
+                    <Divider />
+                  ) : null}
+                </React.Fragment>
+              )
+            )}
           </Stack>
         )}
       </Stack>
@@ -100,13 +124,16 @@ export default function SystemChecksCard({
 function SystemCheckRow({
   check,
 }: {
-  check: AdminApplicationSystemCheck;
+  check: ManagementApplicationSystemCheckDto;
 }) {
-  const theme = useTheme<Theme>();
+  const theme =
+    useTheme<Theme>();
 
-  const { t } = useI18nNs("management-applications");
-
-  const color = getCheckColor(theme, check.status);
+  const color =
+    getCheckColor(
+      theme,
+      check.status
+    );
 
   return (
     <Box sx={{ py: 1.25 }}>
@@ -128,28 +155,46 @@ function SystemCheckRow({
               height: 32,
               borderRadius: 2,
               display: "grid",
-              placeItems: "center",
+              placeItems:
+                "center",
               flexShrink: 0,
               color,
-              bgcolor: alpha(color, 0.08),
-              border: `1px solid ${alpha(color, 0.16)}`,
+              bgcolor: alpha(
+                color,
+                0.08
+              ),
+              border: `1px solid ${alpha(
+                color,
+                0.16
+              )}`,
             }}
           >
-            {check.status === "passed" ? (
-              <IconCheck size={17} />
-            ) : check.status === "failed" ? (
+            {check.status ===
+            "passed" ? (
+              <IconCheck
+                size={17}
+              />
+            ) : check.status ===
+              "failed" ? (
               <IconX size={17} />
             ) : (
-              <IconAlertTriangle size={17} />
+              <IconAlertTriangle
+                size={17}
+              />
             )}
           </Box>
 
-          <Box sx={{ minWidth: 0 }}>
+          <Box
+            sx={{
+              minWidth: 0,
+            }}
+          >
             <Typography
               sx={{
                 fontSize: 14,
                 fontWeight: 800,
-                color: "text.primary",
+                color:
+                  "text.primary",
                 lineHeight: 1.35,
               }}
             >
@@ -161,25 +206,35 @@ function SystemCheckRow({
               color="text.secondary"
               sx={{
                 mt: 0.25,
-                lineHeight: 1.55,
-                wordBreak: "break-word",
+                lineHeight:
+                  1.55,
+                wordBreak:
+                  "break-word",
               }}
             >
-              {check.description}
+              {check.message}
             </Typography>
           </Box>
         </Stack>
 
         <Chip
           size="small"
-          label={t(checkStatusLabelKey(check.status))}
+          label={
+            check.status
+          }
           sx={{
             flexShrink: 0,
             fontWeight: 800,
             borderRadius: 999,
             color,
-            bgcolor: alpha(color, 0.08),
-            border: `1px solid ${alpha(color, 0.16)}`,
+            bgcolor: alpha(
+              color,
+              0.08
+            ),
+            border: `1px solid ${alpha(
+              color,
+              0.16
+            )}`,
           }}
         />
       </Stack>
@@ -189,15 +244,18 @@ function SystemCheckRow({
 
 function getCheckColor(
   theme: Theme,
-  status: AdminApplicationCheckStatus,
+  status: string
 ) {
   if (status === "passed") {
-    return theme.palette.success.main;
+    return theme.palette
+      .success.main;
   }
 
   if (status === "failed") {
-    return theme.palette.error.main;
+    return theme.palette
+      .error.main;
   }
 
-  return theme.palette.warning.main;
+  return theme.palette
+    .warning.main;
 }

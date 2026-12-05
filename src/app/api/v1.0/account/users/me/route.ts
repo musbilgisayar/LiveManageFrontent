@@ -105,7 +105,7 @@ export async function GET(req: NextRequest) {
     request = (async (): Promise<CachedAccountMeResult> => {
       const response = await proxyJsonWithWebAuth(req, {
         method: "GET",
-        url: "/api/v1.0/account/me",
+        url: "/api/v1.0/UserProfile/me",
         logLabel: "ACCOUNT_ME_GET",
 
         /**
@@ -149,9 +149,9 @@ export async function PATCH(req: NextRequest) {
 
   return proxyJsonWithWebAuth(req, {
     method: "PATCH",
-    url: "/api/v1.0/account/me",
+    url: "/api/v1.0/UserProfile/me",
     body,
-    logLabel: "ACCOUNT_ME_PATCH",
+    logLabel: "UserProfile.Me.PATCH",
 
     /**
      * Türkçe not:

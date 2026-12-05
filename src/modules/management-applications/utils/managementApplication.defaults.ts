@@ -1,10 +1,10 @@
 //src/modules/management-applications/utils/managementApplication.defaults.ts
+
 import type {
   ManagementApplicationAddressForm,
   ManagementApplicationFormState,
   WizardStep,
-} from "../types/managementApplication.types";
-
+} from "../types/ManagementApplication.types";
 export const createDefaultManagementApplicationAddress =
   (): ManagementApplicationAddressForm => ({
     addressId: null,
@@ -26,6 +26,8 @@ export const initialManagementApplicationForm: ManagementApplicationFormState = 
   structureType: "site",
   propertyName: "",
   representationType: "professional_manager",
+    propertyType: "",
+
   blockCount: "",
   residentialUnitCount: "",
   commercialUnitCount: "",

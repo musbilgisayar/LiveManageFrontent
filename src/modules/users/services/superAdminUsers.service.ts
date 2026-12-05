@@ -4,11 +4,14 @@ import {
   patchWebFetcher,
   postWebFetcher,
 } from "@/utils/fetchers.web.client";
+ 
+
 import {
   normalizeUserDetailResponse,
-  normalizeUserListResponse,
 } from "../mappers/userResponse.mapper";
-import { AdminUserDetailDto } from "../types/UserDetail.types";
+import type { AdminUserDetailDto } from "../types/detail/AdminUserDetailDto";
+
+ 
 import { UserListQueryParams } from "../types/user.filters.types";
 import { PagedResultDto, UserListItemDto } from "../types/user.types";
 
@@ -200,7 +203,7 @@ export async function updateSuperAdminUser(
   const url = `/api/v1.0/superadmin/users/${userId}`;
 
   const json = await patchWebFetcher(url, payload);
-  return normalizeUserDetailResponse(json);
+  return  json as AdminUserDetailDto;
 }
 
 export async function setAdminUsername(
@@ -245,21 +248,32 @@ export async function getSuperAdminUsers(
 ): Promise<PagedResultDto<UserListItemDto>> {
   const qs = new URLSearchParams();
 
-  if (params?.pageNumber) qs.set("pageNumber", String(params.pageNumber));
-  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
-  if (params?.search) qs.set("search", params.search);
+  if (params?.pageNumber)
+    qs.set("pageNumber", String(params.pageNumber));
 
-  const url = `/api/v1.0/superadmin/users${qs.toString() ? `?${qs.toString()}` : ""}`;
+  if (params?.pageSize)
+    qs.set("pageSize", String(params.pageSize));
+
+  if (params?.search)
+    qs.set("search", params.search);
+
+ const url =
+  `/api/v1.0/users${
+    qs.toString() ? `?${qs.toString()}` : ""
+  }`;
 
   const json = await getWebFetcher(url);
-  return normalizeUserListResponse(json);
+
+  return json as PagedResultDto<UserListItemDto>;
 }
+
 
 export async function getSuperAdminUserDetail(
   userId: string
 ): Promise<AdminUserDetailDto | null> {
-  const url = `/api/v1.0/superadmin/users/${userId}/detail`;
+  const url = `/api/v1.0/identity/AppUser/${userId}/detail`;
 
   const json = await getWebFetcher(url);
-  return normalizeUserDetailResponse(json);
+
+  return json as AdminUserDetailDto;
 }

@@ -1,5 +1,5 @@
 //src/app/[locale]/(DashboardLayout)/(panel)/users/[userId]/page.tsx
-import UserDetailView from "@/modules/users/pages/UserDetailView";
+import UserDetailView from "@/modules/users/views/UserDetailView";
 
 type Props = {
   params: Promise<{

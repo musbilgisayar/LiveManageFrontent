@@ -16,7 +16,7 @@ import type {
   DocumentRequirement,
   RequiredDocumentKind,
   UploadedFileItem,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type DocumentsStepProps = {
   requirements: DocumentRequirement[];

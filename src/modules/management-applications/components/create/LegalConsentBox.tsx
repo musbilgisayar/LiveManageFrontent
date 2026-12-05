@@ -20,7 +20,7 @@ import SectionCard from "./shared/SectionCard";
 import type {
   ManagementApplicationFormErrors as FormErrors,
   ManagementApplicationFormState as FormState,
-} from "../../types/managementApplication.types";
+} from "../../types/ManagementApplication.types";
 
 type LegalConsentBoxProps = {
   form: FormState;

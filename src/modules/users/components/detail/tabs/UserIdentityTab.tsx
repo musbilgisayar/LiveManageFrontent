@@ -11,7 +11,8 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 
 import { useI18nNs } from "@/app/context/i18nContext";
-import type { AdminUserDetailDto } from "../../../types/UserDetail.types";
+ 
+import type { AdminUserDetailDto } from "../../../types/detail/AdminUserDetailDto";
 import {
   setAdminUsername,
   updateSuperAdminUser,
@@ -24,7 +25,7 @@ import EditableUserInfoCard, {
 import UsernameChangeCard from "../cards/UsernameChangeCard";
 
 type Props = {
-  user: AdminUserDetailDto;
+  user: AdminUserDetailDto ;
   mode: UserDetailMode;
   onUpdated?: () => Promise<void> | void;
 };
@@ -44,7 +45,13 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
     },
     [t]
   );
+const identity = user.identity;
+const verification = user.verification;
+const profile = user.profile;
+const security = user.security;
 
+
+ 
   const [isEditing, setIsEditing] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -63,7 +70,8 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
       setIsUserNameSaving(true);
       setUserNameError(null);
 
-      const trimmedCurrent = (user.identity.userName ?? "").trim();
+     
+     const trimmedCurrent = (identity?.userName ?? "").trim();
       const trimmedNext = (nextUserName ?? "").trim();
 
       if (!trimmedNext) {
@@ -84,7 +92,10 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
         );
       }
 
-      const response = await setAdminUsername(user.identity.id, {
+    
+       
+
+        const response = await setAdminUsername(identity?.id ?? "", {
         userName: trimmedNext,
         reason: tr(
           "users:detail.usernameChange.adminReason",
@@ -126,28 +137,29 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
     {
       key: "firstName",
       label: t("users:detail.overview.fields.firstName"),
-      value: fallbackText(user.identity.firstName),
+     value: fallbackText(identity?.firstName),
       editable: isAdminMode,
       icon: <PersonOutlineOutlinedIcon fontSize="small" />,
     },
     {
       key: "lastName",
       label: t("users:detail.overview.fields.lastName"),
-      value: fallbackText(user.identity.lastName),
+      value: fallbackText(identity?.lastName),
       editable: isAdminMode,
       icon: <PersonOutlineOutlinedIcon fontSize="small" />,
     },
     {
       key: "middleName",
       label: t("users:detail.overview.fields.middleName"),
-      value: fallbackText(user.identity.middleName),
+     
+      value: fallbackText(identity?.middleName),
       editable: isAdminMode,
       icon: <PersonOutlineOutlinedIcon fontSize="small" />,
     },
     {
       key: "userName",
       label: t("users:detail.overview.fields.userName"),
-      value: fallbackText(user.identity.userName),
+      value: fallbackText(identity?.userName),
       editable: false,
       icon: <AlternateEmailOutlinedIcon fontSize="small" />,
       action: isAdminMode && !isEditing ? (
@@ -173,11 +185,12 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
     },
   ];
 
-  const verifiedLabel = user.identity.isVerified
-    ? t("users:detail.status.verified")
-    : t("users:detail.status.notVerified");
+ const verifiedLabel = verification?.isEmailConfirmed
+  ? t("users:detail.status.verified")
+  : t("users:detail.status.notVerified");
+   
 
-  const suspendedLabel = user.identity.isSuspended
+  const suspendedLabel = security.isSuspended
     ? t("users:detail.status.suspended")
     : t("users:detail.status.notSuspended");
 
@@ -188,7 +201,7 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
       value: (
         <Chip
           label={verifiedLabel}
-          color={user.identity.isVerified ? "info" : "default"}
+          color={verification?.isEmailConfirmed  ? "info" : "default"}
           size="small"
         />
       ),
@@ -199,7 +212,7 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
       value: (
         <Chip
           label={suspendedLabel}
-          color={user.identity.isSuspended ? "warning" : "success"}
+          color={security.isSuspended ? "warning" : "success"}
           size="small"
         />
       ),
@@ -207,7 +220,7 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
     {
       label: t("users:detail.overview.fields.suspensionReason"),
       icon: <InfoOutlinedIcon fontSize="small" />,
-      value: fallbackText(user.identity.suspensionReason),
+      value: "-",
     },
   ];
 
@@ -218,15 +231,15 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
 
       const payload: Record<string, string> = {};
 
-      if ((user.identity.firstName ?? "") !== (form.firstName ?? "")) {
+      if ((identity?.firstName ?? "") !== (form.firstName ?? "")) {
         payload.firstName = form.firstName ?? "";
       }
 
-      if ((user.identity.lastName ?? "") !== (form.lastName ?? "")) {
+      if ((identity?.lastName ?? "") !== (form.lastName ?? "")) {
         payload.lastName = form.lastName ?? "";
       }
 
-      if ((user.identity.middleName ?? "") !== (form.middleName ?? "")) {
+      if ((identity?.middleName ?? "") !== (form.middleName ?? "")) {
         payload.middleName = form.middleName ?? "";
       }
 
@@ -235,7 +248,8 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
         return;
       }
 
-      await updateSuperAdminUser(user.identity.id, payload);
+       
+      await updateSuperAdminUser(identity?.id ?? "", payload);
 
       setIsEditing(false);
       await onUpdated?.();
@@ -278,9 +292,9 @@ export default function UserIdentityTab({ user, mode, onUpdated }: Props) {
             {isAdminMode && (
             <Collapse in={isUserNameOpen} timeout="auto" unmountOnExit>
               <UsernameChangeCard
-                userId={user.identity.id}
-                currentUserName={user.identity.userName ?? ""}
-                normalizedUserName={user.identity.normalizedUserName ?? ""}
+                userId={identity?.id}
+                currentUserName={identity?.userName ?? ""}
+                normalizedUserName= "-"
                 isLoading={isUserNameSaving}
                 onSubmit={handleUserNameSubmit}
                 onReload={() => {
