@@ -36,14 +36,15 @@ function mapRepresentationTypeToBackend(
     case "owner":
       return 1;
 
+    // Backend enum: ManagedPropertyApplicationRepresentationType
     case "proxy":
-      return 2;
+      return 4;
 
     case "board_member":
       return 3;
 
     case "professional_manager":
-      return 4;
+      return 6;
 
     default:
       return null;

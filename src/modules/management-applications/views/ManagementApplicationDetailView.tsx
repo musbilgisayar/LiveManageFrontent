@@ -207,7 +207,7 @@ export default function ManagementApplicationDetailView({
           >
             <AdminDecisionPanel
               applicationId={application.id}
-              status={application.status as any}
+              statusCode={statusCode}
               onCompleted={() => {
                 void mutate();
               }}

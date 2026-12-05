@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import {
   Alert,
@@ -27,12 +27,15 @@ import {
 
 import type {
   AdminApplicationDecision,
-  AdminApplicationStatus,
 } from "../../types/adminManagementApplication.types";
 
 type AdminDecisionPanelProps = {
   applicationId: string;
-  status: AdminApplicationStatus;
+  /**
+   * Backend ManagedPropertyApplicationStatus adı
+   * (Pending, UnderReview, WaitingForApplicant, Approved, Rejected, Cancelled).
+   */
+  statusCode: string | null;
   onCompleted?: () => void;
 };
 
@@ -42,7 +45,7 @@ const k = (key: string) => `${NS}${key}`;
 
 export default function AdminDecisionPanel({
   applicationId,
-  status,
+  statusCode,
   onCompleted,
 }: AdminDecisionPanelProps) {
   const theme = useTheme<Theme>();
@@ -57,15 +60,34 @@ export default function AdminDecisionPanel({
   const [resultMessageKey, setResultMessageKey] = useState<string | null>(null);
   const [errorMessageKey, setErrorMessageKey] = useState<string | null>(null);
 
-  const isFinalStatus =
-    status === "approved" || status === "rejected";
+  // Başvurana açık bir belge/düzeltme talebi varken yenisi açılamaz (backend 409 döner).
+  const isWaitingForApplicant = statusCode === "WaitingForApplicant";
 
-  if (isFinalStatus) {
+  // Talep gönderildikten sonra durum "WaitingForApplicant" olur; seçimi onaya çek.
+  useEffect(() => {
+    if (isWaitingForApplicant && decision === "revision") {
+      setDecision("approve");
+    }
+  }, [isWaitingForApplicant, decision]);
+
+  if (
+    statusCode === "Approved" ||
+    statusCode === "Rejected" ||
+    statusCode === "Cancelled"
+  ) {
     return (
       <Alert severity="info" sx={{ borderRadius: 3 }}>
-        {status === "approved"
-          ? t(k("admin.detail.decision.final.approved"))
-          : t(k("admin.detail.decision.final.rejected"))}
+        {t(
+          k(
+            `admin.detail.decision.final.${
+              statusCode === "Approved"
+                ? "approved"
+                : statusCode === "Rejected"
+                  ? "rejected"
+                  : "cancelled"
+            }`,
+          ),
+        )}
       </Alert>
     );
   }
@@ -168,6 +190,12 @@ const handleSubmit = async () => {
         </Alert>
       )}
 
+      {isWaitingForApplicant && (
+        <Alert severity="warning" sx={{ borderRadius: 3 }}>
+          {t(k("admin.detail.decision.waitingForApplicant"))}
+        </Alert>
+      )}
+
       <TextField
         select
         label={t(k("admin.detail.decision.field.decision"))}
@@ -181,7 +209,7 @@ const handleSubmit = async () => {
           {t(k("admin.detail.decision.option.approve"))}
         </MenuItem>
 
-        <MenuItem value="revision">
+        <MenuItem value="revision" disabled={isWaitingForApplicant}>
           {t(k("admin.detail.decision.option.revision"))}
         </MenuItem>
 
