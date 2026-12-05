@@ -12,6 +12,8 @@ import {
 
 import type { Theme } from "@mui/material/styles";
 
+import { useI18nNs } from "@/app/context/i18nContext";
+
 type InfoRowProps = {
   label: string;
   value?: string | number | null;
@@ -25,12 +27,16 @@ export default function InfoRow({
 }: InfoRowProps) {
   const theme = useTheme<Theme>();
 
-  const normalizedValue =
+  const { t } = useI18nNs("management-applications");
+
+  const isEmpty =
     value === null ||
     value === undefined ||
-    value === ""
-      ? "Belirtilmedi"
-      : value;
+    value === "";
+
+  const normalizedValue = isEmpty
+    ? t("admin.detail.common.notProvided")
+    : value;
 
   return (
     <Box
@@ -90,12 +96,12 @@ export default function InfoRow({
         <Typography
           sx={{
             color:
-              normalizedValue === "Belirtilmedi"
+              isEmpty
                 ? theme.palette.text.secondary
                 : theme.palette.text.primary,
 
             fontWeight:
-              normalizedValue === "Belirtilmedi"
+              isEmpty
                 ? 600
                 : 800,
 
@@ -110,7 +116,7 @@ export default function InfoRow({
             wordBreak: "break-word",
 
             fontStyle:
-              normalizedValue === "Belirtilmedi"
+              isEmpty
                 ? "italic"
                 : "normal",
           }}

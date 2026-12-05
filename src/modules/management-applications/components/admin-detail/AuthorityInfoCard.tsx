@@ -23,9 +23,10 @@ export default function AuthorityInfoCard({
   authority,
 }: AuthorityInfoCardProps) {
   const { t } =
-    useI18nNs(
-      "management-applications"
-    );
+    useI18nNs([
+      "management-applications",
+      "common",
+    ]);
 
   return (
     <SectionCard
@@ -102,8 +103,8 @@ export default function AuthorityInfoCard({
   )}
   value={
     authority.isAuthorityIndefinite
-      ? "Evet"
-      : "Hayır"
+      ? t("common:yes")
+      : t("common:no")
   }
 />
 
